@@ -1,0 +1,13 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { authenticate } from '../lib/auth.js';
+import { query } from '../lib/db.js';
+import { asyncRoute, httpError, idParam, parse } from '../lib/http.js';
+const router=Router();router.use(authenticate);
+const schema=z.object({name:z.string().trim().min(1).max(50)}).strict();
+router.get('/',asyncRoute(async(req,res)=>{const {rows}=await query('SELECT id,name,created_at,updated_at FROM categories WHERE user_id=$1 ORDER BY name',[req.userId]);res.json({data:rows});}));
+router.get('/:id',asyncRoute(async(req,res)=>{const {rows}=await query('SELECT id,name,created_at,updated_at FROM categories WHERE id=$1 AND user_id=$2',[idParam(req),req.userId]);if(!rows.length)throw httpError(404,'NOT_FOUND','Categoria não encontrada.');res.json({data:rows[0]});}));
+router.post('/',asyncRoute(async(req,res)=>{const v=parse(schema,req.body);const {rows}=await query('INSERT INTO categories(user_id,name) VALUES($1,$2) RETURNING id,name,created_at,updated_at',[req.userId,v.name]);res.status(201).json({data:rows[0]});}));
+router.patch('/:id',asyncRoute(async(req,res)=>{const v=parse(schema,req.body);const {rows}=await query('UPDATE categories SET name=$1 WHERE id=$2 AND user_id=$3 RETURNING id,name,created_at,updated_at',[v.name,idParam(req),req.userId]);if(!rows.length)throw httpError(404,'NOT_FOUND','Categoria não encontrada.');res.json({data:rows[0]});}));
+router.delete('/:id',asyncRoute(async(req,res)=>{const r=await query('DELETE FROM categories WHERE id=$1 AND user_id=$2',[idParam(req),req.userId]);if(!r.rowCount)throw httpError(404,'NOT_FOUND','Categoria não encontrada.');res.status(204).end();}));
+export default router;

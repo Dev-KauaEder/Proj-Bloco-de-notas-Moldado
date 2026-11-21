@@ -1,0 +1,10 @@
+import { useState } from 'react';
+import { Save,LockKeyhole } from 'lucide-react';
+import { api } from '../api';
+import { PageHeading,Notice } from '../components/Common';
+import { useAuth } from '../App';
+export default function Profile(){const {user,setUser}=useAuth();const [name,setName]=useState(user.name),[oldPassword,setOld]=useState(''),[newPassword,setNew]=useState(''),[error,setError]=useState(''),[success,setSuccess]=useState(''),[busy,setBusy]=useState(false);
+ async function changeName(e){e.preventDefault();setBusy(true);setError('');setSuccess('');try{const r=await api('/users/me',{method:'PATCH',body:{name}});setUser({...user,...r.data});setSuccess('Nome atualizado.');}catch(e){setError(e.message);}finally{setBusy(false);}}
+ async function changePassword(e){e.preventDefault();setBusy(true);setError('');setSuccess('');try{await api('/users/me/password',{method:'PATCH',body:{current_password:oldPassword,new_password:newPassword}});setUser(null);}catch(e){setError(e.message);}finally{setBusy(false);}}
+ return <><PageHeading eyebrow="CONFIGURAÇÕES" title="Sua conta" description="Atualize seus dados e mantenha sua conta protegida."/><Notice error={error} success={success}/><div className="two-col"><form className="panel settings-form" onSubmit={changeName}><h2>Dados da conta</h2><label>Nome<input required maxLength={100} value={name} onChange={e=>setName(e.target.value)}/></label><label>E-mail<input disabled value={user.email}/></label><button disabled={busy} className="primary"><Save size={16}/> Salvar nome</button></form><form className="panel settings-form" onSubmit={changePassword}><h2>Alterar senha</h2><p className="muted">Ao alterar a senha, todas as sessões serão encerradas.</p><label>Senha atual<input required type="password" value={oldPassword} onChange={e=>setOld(e.target.value)}/></label><label>Nova senha<input required minLength={6} type="password" value={newPassword} onChange={e=>setNew(e.target.value)}/></label><button disabled={busy} className="primary"><LockKeyhole size={16}/> Alterar senha</button></form></div></>;
+}
