@@ -1,19 +1,74 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
+import { randomInt, createHmac, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { authenticate, revokeAllSessions, clearCookies } from '../lib/auth.js';
 import { query, transaction } from '../lib/db.js';
 import { asyncRoute, httpError, parse } from '../lib/http.js';
-import { name, password } from '../lib/validation.js';
-const router=Router();router.use(authenticate);
-router.get('/me',asyncRoute(async(req,res)=>{const {rows}=await query('SELECT id,name,email,created_at FROM users WHERE id=$1',[req.userId]);res.json({data:rows[0]});}));
-router.patch('/me',asyncRoute(async(req,res)=>{const v=parse(z.object({name}).strict(),req.body);const {rows}=await query('UPDATE users SET name=$1 WHERE id=$2 RETURNING id,name,email,created_at',[v.name,req.userId]);res.json({data:rows[0]});}));
-router.patch('/me/password',asyncRoute(async(req,res)=>{
-  const v=parse(z.object({current_password:z.string().min(1),new_password:password}).strict(),req.body);
-  const {rows}=await query('SELECT password_hash FROM users WHERE id=$1',[req.userId]);
-  if(!await bcrypt.compare(v.current_password,rows[0].password_hash)) throw httpError(401,'INVALID_PASSWORD','Senha atual incorreta.');
-  const hashed=await bcrypt.hash(v.new_password,12);
-  await transaction(async client=>{await client.query('UPDATE users SET password_hash=$1 WHERE id=$2',[hashed,req.userId]);await revokeAllSessions(req.userId,client);});
-  clearCookies(res);res.status(204).end();
+import { name, email, password } from '../lib/validation.js';
+import { sendRecoveryEmail } from '../lib/email.js';
+
+const router = Router();
+router.use(authenticate);
+const codeHash = (userId, code) => createHmac('sha256', process.env.RESET_CODE_SECRET).update(`${userId}:${code}`).digest('hex');
+const emailReady = () => Boolean(process.env.RESET_CODE_SECRET?.length >= 32 &&
+  ['SMTP_HOST','SMTP_PORT','SMTP_USER','SMTP_PASSWORD','SMTP_FROM'].every(k => process.env[k]));
+
+router.get('/me', asyncRoute(async (req,res) => {
+  const {rows} = await query('SELECT id,name,email,created_at FROM users WHERE id=$1',[req.userId]);
+  res.json({data:rows[0]});
 }));
+router.patch('/me', asyncRoute(async (req,res) => {
+  const v = parse(z.object({name}).strict(),req.body);
+  const {rows} = await query('UPDATE users SET name=$1 WHERE id=$2 RETURNING id,name,email,created_at',[v.name,req.userId]);
+  res.json({data:rows[0]});
+}));
+
+// Etapa 1: usuário autenticado comprova e-mail e senha atual e recebe o código.
+router.post('/me/password-code', asyncRoute(async (req,res) => {
+  const v = parse(z.object({email,current_password:z.string().min(1)}).strict(),req.body);
+  if (!emailReady()) throw httpError(503,'EMAIL_NOT_CONFIGURED','Envio de e-mail ainda não configurado.');
+  const {rows} = await query('SELECT email,password_hash FROM users WHERE id=$1',[req.userId]);
+  const u = rows[0];
+  if (!u) throw httpError(401,'UNAUTHENTICATED','Sessão inválida.');
+  const validPassword = await bcrypt.compare(v.current_password,u.password_hash);
+  if (u.email.toLowerCase() !== v.email.toLowerCase() || !validPassword)
+    throw httpError(401,'INVALID_CREDENTIALS','E-mail ou senha atual incorretos.');
+  const {rows: recent} = await query('SELECT created_at FROM password_reset_codes WHERE user_id=$1 ORDER BY created_at DESC LIMIT 1',[req.userId]);
+  if (recent.length && Date.now()-new Date(recent[0].created_at).getTime() < 60_000)
+    throw httpError(429,'CODE_COOLDOWN','Aguarde 60 segundos antes de solicitar outro código.');
+  const code = String(randomInt(0,1_000_000)).padStart(6,'0');
+  await transaction(async client => {
+    await client.query('UPDATE password_reset_codes SET consumed_at=NOW() WHERE user_id=$1 AND consumed_at IS NULL',[req.userId]);
+    await client.query("INSERT INTO password_reset_codes(user_id,code_hash,expires_at) VALUES($1,$2,NOW()+INTERVAL '10 minutes')",[req.userId,codeHash(req.userId,code)]);
+  });
+  await sendRecoveryEmail(u.email,code);
+  res.json({data:{message:'Código enviado ao e-mail da sua conta. Ele expira em 10 minutos.'}});
+}));
+
+// Etapa 2: código válido + nova senha. Invalidar todas as sessões após a alteração.
+router.post('/me/password-confirm', asyncRoute(async (req,res) => {
+  const v = parse(z.object({code:z.string().regex(/^\d{6}$/),new_password:password}).strict(),req.body);
+  if (!process.env.RESET_CODE_SECRET || process.env.RESET_CODE_SECRET.length < 32)
+    throw httpError(503,'EMAIL_NOT_CONFIGURED','Verificação por e-mail não configurada.');
+  const hash = await bcrypt.hash(v.new_password,12);
+  const outcome = await transaction(async client => {
+    const {rows} = await client.query('SELECT id,code_hash,attempts FROM password_reset_codes WHERE user_id=$1 AND consumed_at IS NULL AND expires_at>NOW() ORDER BY created_at DESC LIMIT 1 FOR UPDATE',[req.userId]);
+    const entry=rows[0];
+    if(!entry || entry.attempts>=5) return {invalid:true};
+    const matching = timingSafeEqual(Buffer.from(entry.code_hash,'hex'),Buffer.from(codeHash(req.userId,v.code),'hex'));
+    if(!matching) {
+      await client.query('UPDATE password_reset_codes SET attempts=attempts+1 WHERE id=$1',[entry.id]);
+      return {invalid:true};
+    }
+    await client.query('UPDATE users SET password_hash=$1,failed_login_attempts=0,locked_until=NULL WHERE id=$2',[hash,req.userId]);
+    await client.query('UPDATE password_reset_codes SET consumed_at=NOW() WHERE user_id=$1 AND consumed_at IS NULL',[req.userId]);
+    await revokeAllSessions(req.userId,client);
+    return {invalid:false};
+  });
+  if(outcome.invalid) throw httpError(400,'INVALID_CODE','Código inválido, expirado ou limite de tentativas atingido.');
+  clearCookies(res);
+  res.json({data:{message:'Senha alterada. Faça login novamente.'}});
+}));
+
 export default router;
