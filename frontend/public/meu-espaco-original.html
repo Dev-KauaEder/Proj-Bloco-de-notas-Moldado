@@ -1,0 +1,1795 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light" data-modulo="overview">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#b1c1d8">
+  <title>Meu Espaço — Diário de Bordo, Notas & Planner</title>
+  <style>
+/* ==========================================================================
+   PALETA MEU ESPACO — TEMAS CLARO E ESCURO (CORES ORIGINAIS RESTAURADAS)
+   ========================================================================== */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --texto: oklch(18% 0.01 210);
+  --background: oklch(78% 0.035 255);
+  --bg-gradient:
+    radial-gradient(1100px 540px at 14% -8%, oklch(88% 0.035 220 / 55%), transparent 68%),
+    radial-gradient(900px 480px at 88% 4%, oklch(86% 0.04 185 / 42%), transparent 64%),
+    linear-gradient(180deg, oklch(83% 0.028 248) 0%, oklch(76% 0.038 258) 100%);
+  --primario: oklch(66% 0.045 178);
+  --secundario: oklch(68% 0.14 35);
+  --acento: oklch(72% 0.12 152);
+  --planner: var(--primario);
+  --modulo-cor: var(--secundario);
+
+  --surface: oklch(94% 0.018 255);
+  --surface-alt: oklch(90% 0.028 255);
+  --surface-hover: oklch(85% 0.04 255);
+  --texto-suave: color-mix(in srgb, var(--texto) 72%, transparent);
+  --borda: color-mix(in srgb, var(--texto) 16%, transparent);
+  --danger: oklch(52% 0.13 35);
+  --danger-soft: color-mix(in srgb, var(--secundario) 16%, transparent);
+  --shadow-sm: 0 2px 6px oklch(20% 0.02 255 / 8%);
+  --shadow-md: 0 12px 28px -6px oklch(20% 0.02 255 / 18%);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --transition-fast: 150ms ease;
+  --on-primary: oklch(98% 0.01 210);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --texto: oklch(96% 0.012 210);
+  --background: oklch(29% 0.045 255);
+  --bg-gradient: none;
+  --primario: oklch(62% 0.035 178);
+  --secundario: oklch(68% 0.08 35);
+  --acento: oklch(72% 0.06 152);
+  --planner: var(--primario);
+  --modulo-cor: var(--secundario);
+
+  --surface: oklch(31% 0.04 255);
+  --surface-alt: oklch(35% 0.045 255);
+  --surface-hover: oklch(40% 0.055 255);
+  --texto-suave: color-mix(in srgb, var(--texto) 74%, transparent);
+  --borda: color-mix(in srgb, var(--texto) 18%, transparent);
+  --danger: oklch(68% 0.14 35);
+  --danger-soft: color-mix(in srgb, var(--secundario) 24%, transparent);
+  --shadow-sm: 0 2px 6px oklch(12% 0.015 255 / 18%);
+  --shadow-md: 0 10px 20px -8px oklch(12% 0.015 255 / 28%);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --transition-fast: 150ms ease;
+  --on-primary: oklch(18% 0.02 210);
+}
+
+[data-modulo="overview"] { --modulo-cor: var(--secundario); }
+[data-modulo="notas"]    { --modulo-cor: var(--acento); }
+[data-modulo="diario"]   { --modulo-cor: var(--secundario); }
+[data-modulo="planner"]  { --modulo-cor: var(--planner); }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  min-height: 100vh;
+  background-color: var(--background);
+  background-image: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--texto);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.55;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+button, input, textarea, select { font: inherit; }
+button, select { cursor: pointer; }
+:focus-visible { outline: 2.5px solid var(--modulo-cor); outline-offset: 3px; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--background) 85%, transparent);
+  border-bottom: 1px solid var(--borda);
+  backdrop-filter: blur(14px);
+}
+
+.topbar__inner {
+  max-width: 1220px;
+  min-height: 70px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand__dot {
+  width: 12px; height: 12px; flex: 0 0 auto; border-radius: 50%;
+  background: var(--modulo-cor);
+  transition: background-color var(--transition-fast);
+}
+.brand__title { margin: 0; font-size: 17px; letter-spacing: -0.02em; }
+
+.brand__badge, .card__tag, .mood-pill, .eyebrow, .stat-pill, .urgency-badge, .effort-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  border-radius: 999px; font-size: 10px; font-weight: 750; letter-spacing: 0.04em;
+}
+
+.brand__badge {
+  padding: 5px 10px;
+  background: color-mix(in srgb, var(--modulo-cor) 15%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--modulo-cor) 38%, var(--borda));
+  color: var(--texto);
+}
+
+.controls-group, .mini-btns, .card__actions, .timeline-filters, .editorial-bar, .segmented, .toolbar-row {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+}
+
+.segmented {
+  gap: 4px; padding: 4px; border: 1px solid var(--borda);
+  border-radius: var(--radius-md); background: var(--surface);
+}
+
+.seg-btn {
+  min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--texto-suave); font-size: 12.5px; font-weight: 700;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+.seg-btn:hover { color: var(--texto); background: color-mix(in srgb, var(--modulo-cor) 10%, transparent); }
+.seg-btn[aria-pressed="true"] { background: var(--modulo-cor); color: var(--on-primary); }
+
+.workspace { max-width: 1220px; margin: 0 auto; padding: 28px 20px 56px; }
+.view-panel { display: none; }
+.view-panel.is-active { display: block; }
+
+/* Animação escalonada (staggered reveal) ao carregar elementos entre telas */
+@keyframes stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stagger-item {
+  opacity: 0;
+  animation: stagger-in 340ms cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0ms) forwards;
+}
+
+.brief-header, .timeline-toolbar, .card__top, .timeline-node__header, .editorial-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.brief-header { margin-bottom: 18px; }
+.brief-header h2, .timeline-toolbar h2 { margin: 2px 0; font-size: clamp(25px, 3vw, 32px); letter-spacing: -0.04em; }
+.brief-header p:not(.eyebrow), .timeline-toolbar p { margin: 2px 0 0; color: var(--texto-suave); font-size: 13px; }
+.eyebrow { margin: 0; color: var(--modulo-cor); letter-spacing: 0.1em; text-transform: uppercase; }
+
+.dashboard-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.stat-pill {
+  padding: 5px 11px; border: 1px solid var(--borda); background: var(--surface);
+  color: var(--texto-suave); font-size: 11px; cursor: pointer;
+}
+.stat-pill:hover { border-color: var(--modulo-cor); transform: translateY(-1px); }
+.stat-pill strong { color: var(--texto); }
+
+.brief-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+.card {
+  background: var(--surface); border: 1px solid var(--borda);
+  border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow-sm);
+}
+.card--today { grid-column: span 7; border-top: 4px solid var(--acento); }
+.card--mood { grid-column: span 5; border-top: 4px solid var(--secundario); }
+.card--planner-focus { grid-column: span 12; border-top: 4px solid var(--planner); }
+.card--pinned { grid-column: span 6; border-top: 4px solid var(--primario); }
+.card--recents { grid-column: span 6; border-top: 4px solid var(--modulo-cor); }
+
+.card__top { margin-bottom: 12px; }
+.card__title { margin: 0; font-size: 15px; letter-spacing: -0.02em; }
+.card__tag {
+  padding: 4px 8px; border: 1px solid var(--borda);
+  background: color-mix(in srgb, var(--primario) 12%, var(--surface)); color: var(--texto-suave);
+}
+
+.field-label { display: block; margin-bottom: 6px; color: var(--texto-suave); font-size: 11px; font-weight: 700; }
+.field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+
+.input-text, .textarea-box, .editorial-select {
+  width: 100%; border: 1px solid var(--borda); border-radius: var(--radius-md);
+  background: var(--surface-alt); color: var(--texto);
+}
+.input-text, .editorial-select { height: 41px; padding: 0 11px; }
+.textarea-box { min-height: 112px; padding: 11px; resize: vertical; line-height: 1.6; }
+
+.card__actions { justify-content: space-between; margin-top: 12px; }
+.muted { color: var(--texto-suave); font-size: 11px; }
+
+.mood-options { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.mood-btn {
+  min-height: 36px; padding: 0 11px; border: 1px solid var(--borda);
+  border-radius: var(--radius-md); background: var(--surface-alt);
+  color: var(--texto-suave); font-size: 12px; font-weight: 700;
+}
+.mood-btn[aria-pressed="true"] {
+  border-color: var(--secundario);
+  background: color-mix(in srgb, var(--secundario) 20%, var(--surface));
+  color: var(--texto);
+}
+
+.entry-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.entry-item {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  padding: 11px; border: 1px solid var(--borda); border-radius: var(--radius-md); background: var(--surface-alt);
+}
+.entry-item > div:first-child { min-width: 0; flex: 1 1 auto; }
+.entry-item .mini-btns { flex: 0 0 auto; }
+.entry-item__title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 3px; }
+.entry-item__title { margin: 0; font-size: 13px; }
+.entry-item.is-done .entry-item__title { text-decoration: line-through; opacity: 0.65; }
+.fav-star { color: var(--acento); font-size: 13px; line-height: 1; }
+.entry-item__excerpt, .entry-item__meta { margin: 0; color: var(--texto-suave); font-size: 11px; }
+.entry-item__meta { display: block; margin-top: 4px; }
+
+.urgency-badge, .effort-badge { padding: 3px 8px; border: 1px solid var(--borda); }
+.urgency--Alta { background: color-mix(in srgb, var(--secundario) 20%, var(--surface)); border-color: color-mix(in srgb, var(--secundario) 48%, var(--borda)); color: var(--texto); }
+.urgency--Média { background: color-mix(in srgb, var(--planner) 20%, var(--surface)); border-color: color-mix(in srgb, var(--planner) 48%, var(--borda)); color: var(--texto); }
+.urgency--Baixa { background: color-mix(in srgb, var(--acento) 18%, var(--surface)); border-color: color-mix(in srgb, var(--acento) 42%, var(--borda)); color: var(--texto); }
+.effort-badge { background: var(--surface); color: var(--texto-suave); }
+
+.planner-quick-form {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 8px; align-items: end;
+  margin-bottom: 16px; padding: 14px; border-radius: var(--radius-lg);
+  background: var(--surface); border: 1px solid var(--borda); border-top: 4px solid var(--planner);
+  box-shadow: var(--shadow-sm);
+}
+
+.calm-chart-card {
+  margin-bottom: 18px; padding: 18px; border: 1px solid var(--borda);
+  border-top: 4px solid var(--secundario); border-radius: var(--radius-lg);
+  background: var(--surface); box-shadow: var(--shadow-sm);
+}
+.calm-chart-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.calm-chart-header h3 { margin: 0; font-size: 15px; letter-spacing: -0.02em; }
+.calm-chart-header p { margin: 2px 0 0; font-size: 12px; color: var(--texto-suave); }
+.calm-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--texto-suave); }
+.calm-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend-dot { width: 9px; height: 9px; border-radius: 50%; }
+.calm-chart-wrap { position: relative; width: 100%; overflow-x: auto; }
+.calm-svg { width: 100%; min-width: 520px; height: 175px; display: block; }
+.calm-tooltip { margin-top: 8px; min-height: 22px; font-size: 12px; color: var(--texto-suave); }
+
+.search-bar-grid { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-bottom: 14px; }
+.filter-chip {
+  min-height: 32px; padding: 0 11px; border: 1px solid var(--borda); border-radius: 999px;
+  background: var(--surface); color: var(--texto-suave); font-size: 11px; font-weight: 700;
+}
+.filter-chip[aria-pressed="true"] {
+  border-color: var(--modulo-cor);
+  background: color-mix(in srgb, var(--modulo-cor) 22%, var(--surface));
+  color: var(--texto);
+}
+
+.timeline-toolbar { align-items: flex-end; margin-bottom: 16px; }
+.timeline-stream { position: relative; display: flex; flex-direction: column; gap: 12px; padding-left: 24px; }
+.timeline-stream::before {
+  content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px;
+  border-radius: 999px; background: linear-gradient(var(--modulo-cor), var(--primario));
+}
+.timeline-node {
+  position: relative; padding: 16px; border: 1px solid var(--borda);
+  border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm);
+}
+.timeline-node::before {
+  content: ""; position: absolute; left: -22px; top: 20px; width: 10px; height: 10px;
+  border: 2px solid var(--background); border-radius: 50%; background: var(--modulo-cor);
+}
+.timeline-node.is-done { opacity: 0.72; }
+.timeline-node.is-done .timeline-node__title { text-decoration: line-through; }
+.timeline-node__header { margin-bottom: 7px; flex-wrap: wrap; }
+.timeline-node__date { color: var(--texto-suave); font-size: 11px; font-weight: 700; }
+.mood-pill {
+  padding: 4px 8px;
+  background: color-mix(in srgb, var(--modulo-cor) 15%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--modulo-cor) 35%, var(--borda));
+}
+.timeline-node__title { margin: 0 0 5px; font-size: 15px; }
+.timeline-node__body { margin: 0 0 10px; color: var(--texto-suave); font-size: 13px; white-space: pre-line; }
+
+.editorial-shell { max-width: 64ch; margin: 0 auto; }
+.editorial-bar { justify-content: space-between; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--borda); }
+.editorial-meta-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 14px; padding: 10px 12px; border: 1px solid var(--borda);
+  border-radius: var(--radius-md); background: var(--surface);
+}
+.editorial-select { max-width: 240px; font-size: 12px; }
+.editorial-paper {
+  min-height: 480px; padding: 34px 32px; border: 1px solid var(--borda);
+  border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-md);
+}
+.editorial-kicker { margin-bottom: 8px; color: var(--texto-suave); font-size: 10px; font-weight: 750; letter-spacing: 0.07em; text-transform: uppercase; }
+.editorial-title-input, .editorial-body-textarea {
+  width: 100%; border: 0; background: transparent; color: var(--texto); font-family: Georgia, "Times New Roman", serif;
+}
+.editorial-title-input { margin-bottom: 14px; padding: 0; font-size: clamp(25px, 4vw, 34px); font-weight: 700; line-height: 1.22; }
+.editorial-body-textarea { min-height: 320px; padding: 0; font-size: 17px; line-height: 1.82; resize: vertical; }
+.editorial-title-input:focus, .editorial-body-textarea:focus { outline: none; }
+.editorial-title-input:focus { box-shadow: inset 0 -2px var(--modulo-cor); }
+.editorial-footer { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--borda); color: var(--texto-suave); font-size: 11px; }
+
+.seg-btn, .stat-pill, .primary-button, .text-button, .danger-button,
+.mini-action, .filter-chip, .mood-btn, .theme-toggle {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 999px;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+.seg-btn, .stat-pill, .text-button, .danger-button, .mini-action, .filter-chip, .mood-btn {
+  border: 1px solid var(--borda);
+  box-shadow: none;
+}
+.primary-button {
+  min-height: 40px; padding: 0 15px; border: 1.5px solid var(--texto);
+  background: var(--modulo-cor); color: var(--on-primary); font-size: 12px; font-weight: 750;
+  box-shadow: none;
+}
+.text-button {
+  min-height: 36px; padding: 0 12px; border: 1px solid var(--borda);
+  background: var(--surface-alt); color: var(--texto-suave); font-size: 11px; font-weight: 700;
+}
+.text-button[aria-pressed="true"] {
+  border-color: var(--modulo-cor);
+  background: color-mix(in srgb, var(--modulo-cor) 20%, var(--surface));
+  color: var(--texto);
+}
+.danger-button {
+  min-height: 36px; padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--borda));
+  border-radius: 999px; background: var(--danger-soft); color: var(--danger);
+  font-size: 11px; font-weight: 750;
+}
+.mini-action {
+  width: auto; min-width: 52px; height: 32px; padding: 0 9px;
+  border: 1px solid color-mix(in srgb, var(--modulo-cor) 42%, var(--borda));
+  background: color-mix(in srgb, var(--modulo-cor) 15%, var(--surface));
+  color: var(--texto); border-radius: var(--radius-sm); font-size: 10px; font-weight: 750; white-space: nowrap;
+}
+.mini-action--danger {
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--borda));
+  background: var(--danger-soft); color: var(--danger);
+}
+.seg-btn:hover, .stat-pill:hover, .primary-button:hover, .text-button:hover,
+.mini-action:hover, .filter-chip:hover, .mood-btn:hover, .danger-button:hover {
+  transform: translate(1.5px, 1.5px);
+}
+.seg-btn:active, .stat-pill:active, .primary-button:active, .text-button:active,
+.mini-action:active, .filter-chip:active, .mood-btn:active, .danger-button:active {
+  transform: translate(2px, 2px) scale(0.98);
+}
+
+.theme-toggle {
+  display: inline-grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--borda);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--texto);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.theme-toggle:hover {
+  border-color: var(--modulo-cor);
+  background: color-mix(in srgb, var(--modulo-cor) 12%, var(--surface));
+  color: var(--modulo-cor);
+  transform: none;
+}
+
+.theme-toggle:active { transform: scale(0.94); }
+
+/* Efeito híbrido compartilhado por todos os controles clicáveis */
+.seg-btn,
+.stat-pill,
+.primary-button,
+.text-button,
+.danger-button,
+.mini-action,
+.filter-chip,
+.mood-btn,
+.theme-toggle,
+.focus-exit-fab,
+.link-btn {
+  --cor-botao: var(--modulo-cor);
+  box-shadow:
+    3px 3px 0 -1px var(--background),
+    3px 3px 0 0 color-mix(in srgb, var(--texto) 72%, transparent);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    background-color 220ms ease,
+    color 220ms ease;
+}
+
+.seg-btn::before,
+.stat-pill::before,
+.primary-button::before,
+.text-button::before,
+.danger-button::before,
+.mini-action::before,
+.filter-chip::before,
+.mood-btn::before,
+.theme-toggle::before,
+.focus-exit-fab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(
+    115deg,
+    transparent 15%,
+    color-mix(in srgb, #ffffff 35%, transparent) 50%,
+    transparent 85%
+  );
+  transform: translateX(-180%) skewX(-18deg);
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.seg-btn:hover,
+.stat-pill:hover,
+.primary-button:hover,
+.text-button:hover,
+.danger-button:hover,
+.mini-action:hover,
+.filter-chip:hover,
+.mood-btn:hover,
+.theme-toggle:hover,
+.focus-exit-fab:hover {
+  transform: translate(1.5px, 1.5px);
+  box-shadow:
+    1.5px 1.5px 0 -1px var(--background),
+    1.5px 1.5px 0 0 color-mix(in srgb, var(--texto) 72%, transparent);
+}
+
+.seg-btn:hover::before,
+.stat-pill:hover::before,
+.primary-button:hover::before,
+.text-button:hover::before,
+.danger-button:hover::before,
+.mini-action:hover::before,
+.filter-chip:hover::before,
+.mood-btn:hover::before,
+.theme-toggle:hover::before,
+.focus-exit-fab:hover::before {
+  transform: translateX(260%) skewX(-18deg);
+}
+
+.seg-btn:active,
+.stat-pill:active,
+.primary-button:active,
+.text-button:active,
+.danger-button:active,
+.mini-action:active,
+.filter-chip:active,
+.mood-btn:active,
+.theme-toggle:active,
+.focus-exit-fab:active {
+  transform: translate(3px, 3px) scale(0.98);
+  box-shadow: 0 0 0 0 transparent;
+}
+
+:root[data-theme="dark"] .primary-button,
+:root[data-theme="dark"] .seg-btn,
+:root[data-theme="dark"] .stat-pill,
+:root[data-theme="dark"] .text-button,
+:root[data-theme="dark"] .danger-button,
+:root[data-theme="dark"] .mini-action,
+:root[data-theme="dark"] .filter-chip,
+:root[data-theme="dark"] .mood-btn,
+:root[data-theme="dark"] .theme-toggle,
+:root[data-theme="dark"] .focus-exit-fab {
+  text-shadow: none;
+  filter: none;
+  box-shadow:
+    3px 3px 0 -1px var(--background),
+    3px 3px 0 0 color-mix(in srgb, var(--texto) 48%, transparent);
+}
+
+:root[data-theme="dark"] .primary-button::before,
+:root[data-theme="dark"] .seg-btn::before,
+:root[data-theme="dark"] .stat-pill::before,
+:root[data-theme="dark"] .text-button::before,
+:root[data-theme="dark"] .danger-button::before,
+:root[data-theme="dark"] .mini-action::before,
+:root[data-theme="dark"] .filter-chip::before,
+:root[data-theme="dark"] .mood-btn::before,
+:root[data-theme="dark"] .theme-toggle::before,
+:root[data-theme="dark"] .focus-exit-fab::before {
+  background: linear-gradient(
+    115deg,
+    transparent 18%,
+    color-mix(in srgb, #ffffff 16%, transparent) 50%,
+    transparent 82%
+  );
+}
+
+.seg-btn:focus-visible,
+.stat-pill:focus-visible,
+.primary-button:focus-visible,
+.text-button:focus-visible,
+.danger-button:focus-visible,
+.mini-action:focus-visible,
+.filter-chip:focus-visible,
+.mood-btn:focus-visible,
+.theme-toggle:focus-visible,
+.focus-exit-fab:focus-visible,
+.link-btn:focus-visible {
+  outline: 2.5px solid var(--cor-botao);
+  outline-offset: 3px;
+}
+
+.link-btn {
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger-item {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+  .seg-btn,
+  .stat-pill,
+  .primary-button,
+  .text-button,
+  .danger-button,
+  .mini-action,
+  .filter-chip,
+  .mood-btn,
+  .theme-toggle,
+  .focus-exit-fab,
+  .seg-btn::before,
+  .stat-pill::before,
+  .primary-button::before,
+  .text-button::before,
+  .danger-button::before,
+  .mini-action::before,
+  .filter-chip::before,
+  .mood-btn::before,
+  .theme-toggle::before,
+  .focus-exit-fab::before {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.focus-exit-fab {
+  display: none; position: fixed; right: 20px; bottom: 20px; z-index: 40;
+  min-height: 42px; padding: 0 14px; border: 1px solid var(--borda);
+  border-radius: 999px; background: var(--surface-alt); color: var(--texto); box-shadow: var(--shadow-md);
+}
+body.focus-mode .topbar, body.focus-mode .editorial-bar, body.focus-mode .editorial-meta-bar { display: none; }
+body.focus-mode .workspace { padding-top: 30px; }
+body.focus-mode .focus-exit-fab { display: inline-flex; align-items: center; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 20px; z-index: 50; padding: 8px 14px;
+  border-radius: 999px; background: var(--texto); color: var(--background);
+  font-size: 12px; font-weight: 700; opacity: 0; transform: translate(-50%, 20px);
+  transition: opacity 200ms ease, transform 200ms ease; pointer-events: none;
+}
+.toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 900px) {
+  .brand__badge { display: none; }
+  .card--today, .card--mood, .card--pinned, .card--recents { grid-column: span 12; }
+  .planner-quick-form { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 680px) {
+  .topbar__inner { min-height: 64px; flex-wrap: wrap; }
+  .controls-group { width: 100%; justify-content: space-between; }
+  .search-bar-grid, .field-row, .planner-quick-form { grid-template-columns: 1fr; }
+  .entry-item { flex-direction: column; }
+}
+  
+[hidden] { display: none !important; }
+.week-select { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+.week-select .text-button { min-width:36px; }
+.week-select__period { font-size:12px; color:var(--texto-suave); font-weight:700; }
+.topbar__account { display:flex;gap:6px;align-items:center; }
+</style>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <header class="topbar">
+      <div class="topbar__inner">
+        <div class="brand">
+          <span class="brand__dot" aria-hidden="true"></span>
+          <h1 class="brand__title">Meu Espaço</h1>
+          <span class="brand__badge" id="module-badge">Visão Geral</span>
+        </div>
+
+        <div class="controls-group">
+          <nav class="segmented" aria-label="Navegação principal">
+            <button class="seg-btn" type="button" data-nav="overview" aria-pressed="true">Visão Geral</button>
+            <button class="seg-btn" type="button" data-nav="notas" aria-pressed="false">Notas</button>
+            <button class="seg-btn" type="button" data-nav="diario" aria-pressed="false">Diário</button>
+            <button class="seg-btn" type="button" data-nav="planner" aria-pressed="false">Planner</button>
+          </nav>
+          <div class="topbar__account">
+            <button class="text-button" id="account-button" type="button" title="Configurações de conta">Conta</button>
+            <button class="text-button" id="logout-button" type="button" title="Encerrar sessão">Sair</button>
+          </div>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ativar tema escuro" title="Alternar tema">
+            <span id="theme-toggle-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- VISÃO GERAL -->
+      <section class="view-panel is-active" id="view-overview" aria-label="Visão Geral">
+        <div class="brief-header">
+          <div>
+            <p class="eyebrow">Diário de Bordo Pessoal</p>
+            <h2>Visão Geral do Dia</h2>
+            <p>Captura rápida, check-in diário e prioridades imediatas da semana.</p>
+            <div class="dashboard-stats">
+              <button class="stat-pill" type="button" data-nav="notas">Notas: <strong id="stat-notes-total">0</strong> anotações →</button>
+              <button class="stat-pill" type="button" data-nav="diario">Diário: <strong id="stat-diary-total">0</strong> registros →</button>
+              <button class="stat-pill" type="button" data-nav="planner">Planner: <strong id="stat-planner-total">0</strong> pendentes →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="brief-grid">
+          <article class="card card--today">
+            <div class="card__top">
+              <h3 class="card__title">Captura Rápida (Notas)</h3>
+              <span class="card__tag" id="today-date">Hoje</span>
+            </div>
+            <div class="field-row">
+              <div>
+                <label class="field-label" for="quick-note-title">Título da anotação</label>
+                <input id="quick-note-title" class="input-text" type="text" maxlength="180" placeholder="Ex: Ideias para o projeto...">
+              </div>
+              <div>
+                <label class="field-label" for="quick-note-category">Categoria</label>
+                <select id="quick-note-category" class="editorial-select" style="max-width: 100%;"></select>
+              </div>
+            </div>
+            <label class="field-label" for="today-note">Conteúdo</label>
+            <textarea id="today-note" class="textarea-box" placeholder="Escreva informações, ideias ou lembretes..."></textarea>
+            <div class="card__actions">
+              <span class="muted" id="today-status">Pronto para salvar</span>
+              <div class="mini-btns">
+                <button class="text-button" id="open-today-editorial" type="button">Abrir na Folha de Foco</button>
+                <button class="primary-button" id="save-today" type="button">Salvar nota</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="card card--mood">
+            <div class="card__top">
+              <h3 class="card__title">Check-in do Diário</h3>
+              <span class="card__tag" id="diary-day-status">1 por dia</span>
+            </div>
+            <div class="field-row">
+              <div>
+                <label class="field-label" for="diary-date">Data do registro</label>
+                <input id="diary-date" class="input-text" type="date">
+              </div>
+              <div>
+                <label class="field-label" for="diary-title">Título do dia</label>
+                <input id="diary-title" class="input-text" type="text" maxlength="180" placeholder="Resumo do dia...">
+              </div>
+            </div>
+            <label class="field-label">Como foi meu dia?</label>
+            <div class="mood-options" id="mood-options">
+              <button class="mood-btn" type="button" data-mood="Muito bom" aria-pressed="false">Muito bom</button>
+              <button class="mood-btn" type="button" data-mood="Bom" aria-pressed="true">Bom</button>
+              <button class="mood-btn" type="button" data-mood="Normal" aria-pressed="false">Normal</button>
+              <button class="mood-btn" type="button" data-mood="Difícil" aria-pressed="false">Difícil</button>
+              <button class="mood-btn" type="button" data-mood="Muito difícil" aria-pressed="false">Muito difícil</button>
+            </div>
+            <label class="field-label" for="mood-note">O que aconteceu neste dia?</label>
+            <input id="mood-note" class="input-text" type="text" placeholder="Escreva sobre seus pensamentos ou acontecimentos...">
+            <div class="card__actions">
+              <button class="text-button" type="button" data-nav="diario">Ver Curva do Mês</button>
+              <button class="primary-button" id="save-mood" type="button">Salvar no Diário</button>
+            </div>
+          </article>
+
+          <article class="card card--planner-focus">
+            <div class="card__top">
+              <h3 class="card__title">Prioridades da Semana (Quick Wins)</h3>
+              <div class="mini-btns">
+                <span class="card__tag">Urgência Alta × Menor Esforço</span>
+                <button class="text-button" type="button" data-nav="planner">Abrir Planner Completo →</button>
+              </div>
+            </div>
+            <ul class="entry-list" id="overview-planner-list"></ul>
+          </article>
+
+          <article class="card card--pinned">
+            <div class="card__top">
+              <h3 class="card__title">Anotações Fixadas</h3>
+              <span class="card__tag" id="pinned-count">0 itens</span>
+            </div>
+            <ul class="entry-list" id="pinned-list"></ul>
+          </article>
+
+          <article class="card card--recents">
+            <div class="card__top">
+              <h3 class="card__title">Atividade Recente</h3>
+              <span class="card__tag" id="recents-count">0 itens</span>
+            </div>
+            <ul class="entry-list" id="recents-list"></ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- MÓDULO ATIVO (NOTAS / DIÁRIO / PLANNER) -->
+      <section class="view-panel" id="view-module" aria-label="Módulo ativo">
+        <div class="timeline-toolbar">
+          <div>
+            <p class="eyebrow" id="list-eyebrow">Gaveta de Notas</p>
+            <h2 id="list-heading">Minhas Anotações</h2>
+            <p id="list-subheading">Pesquise, filtre por categoria e gerencie suas notas fixadas ou favoritas.</p>
+          </div>
+          <button class="primary-button" id="module-new-btn" type="button">+ Nova anotação</button>
+        </div>
+
+        <div class="calm-chart-card" id="calm-chart-card" hidden>
+          <div class="calm-chart-header">
+            <div>
+              <h3>Curva de Serenidade & Humor no Mês</h3>
+              <p id="calm-chart-summary">Acompanhe visualmente como você se sentiu ao longo dos dias registrados.</p>
+            </div>
+            <div class="calm-legend">
+              <span><i class="legend-dot" style="background: var(--acento);"></i>Mais calmo / Muito bom</span>
+              <span><i class="legend-dot" style="background: var(--primario);"></i>Normal</span>
+              <span><i class="legend-dot" style="background: var(--secundario);"></i>Intenso / Difícil</span>
+            </div>
+          </div>
+          <div class="calm-chart-wrap" id="calm-chart-wrap"></div>
+          <div class="calm-tooltip" id="calm-tooltip">Passe o cursor ou clique em um ponto do gráfico para abrir o registro daquele dia.</div>
+        </div>
+
+        <div class="week-select" id="week-select" hidden>
+          <button class="text-button" id="previous-week" type="button" aria-label="Semana anterior">← Anterior</button>
+          <span class="week-select__period" id="week-period"></span>
+          <button class="text-button" id="current-week" type="button">Semana atual</button>
+          <button class="text-button" id="next-week" type="button" aria-label="Próxima semana">Próxima →</button>
+        </div>
+        <form class="planner-quick-form" id="planner-module-form" hidden>
+          <div>
+            <label class="field-label" for="qp-title">Novo plano para esta semana</label>
+            <input class="input-text" id="qp-title" type="text" maxlength="180" required placeholder="Ex: Finalizar arquitetura do banco...">
+          </div>
+          <div>
+            <label class="field-label" for="qp-day">Dia da semana</label>
+            <select class="editorial-select" id="qp-day" style="max-width:100%;">
+              <option value="Segunda">Segunda</option>
+              <option value="Terça">Terça</option>
+              <option value="Quarta">Quarta</option>
+              <option value="Quinta">Quinta</option>
+              <option value="Sexta">Sexta</option>
+              <option value="Sábado">Sábado</option>
+              <option value="Domingo">Domingo</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="qp-urgency">Urgência</label>
+            <select class="editorial-select" id="qp-urgency" style="max-width:100%;">
+              <option value="Alta">Alta</option>
+              <option value="Média" selected>Média</option>
+              <option value="Baixa">Baixa</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="qp-effort">Esforço necessário</label>
+            <select class="editorial-select" id="qp-effort" style="max-width:100%;">
+              <option value="Rápido (15m)">Rápido (15m)</option>
+              <option value="Médio (1h)" selected>Médio (1h)</option>
+              <option value="Profundo (2h+)">Profundo (2h+)</option>
+            </select>
+          </div>
+          <button class="primary-button" type="submit">+ Adicionar</button>
+        </form>
+
+        <div class="search-bar-grid">
+          <input class="input-text" id="search-input" type="search" placeholder="Pesquisar...">
+          <input class="input-text" id="month-filter" type="month" aria-label="Filtrar por mês" hidden>
+          <button class="text-button" id="fav-only-btn" type="button" aria-pressed="false">★ Somente favoritas</button>
+          <button class="text-button" id="pending-only-btn" type="button" aria-pressed="false" hidden>Ocultar concluídos</button>
+        </div>
+
+        <div class="timeline-filters" id="dynamic-filters" style="margin-bottom: 18px;"></div>
+        <div class="timeline-stream" id="timeline-stream"></div>
+      </section>
+
+      <!-- FOLHA DE FOCO / EDITOR -->
+      <section class="view-panel" id="view-editorial" aria-label="Folha de Foco">
+        <div class="editorial-shell">
+          <div class="editorial-bar">
+            <button class="text-button" id="editorial-back-btn" type="button">← Voltar</button>
+            <div class="mini-btns">
+              <button class="text-button" id="focus-toggle" type="button">Silêncio Visual</button>
+              <button class="danger-button" id="delete-editorial" type="button">Excluir</button>
+              <button class="primary-button" id="save-editorial" type="button">Salvar</button>
+            </div>
+          </div>
+
+          <div class="editorial-meta-bar" id="editorial-meta-bar">
+            <div class="toolbar-row" id="editorial-notes-controls">
+              <select class="editorial-select" id="editorial-category" aria-label="Categoria da nota"></select>
+              <button class="text-button" id="editorial-fav-btn" type="button" aria-pressed="false">★ Favoritar</button>
+              <button class="text-button" id="editorial-pin-btn" type="button" aria-pressed="false">📌 Fixar</button>
+            </div>
+
+            <div class="toolbar-row" id="editorial-diary-controls" hidden>
+              <input class="input-text" id="editorial-date" type="date" style="width: auto;" aria-label="Data do registro">
+              <select class="editorial-select" id="editorial-mood" aria-label="Como foi meu dia?">
+                <option value="Muito bom">Como foi o dia: Muito bom</option>
+                <option value="Bom">Como foi o dia: Bom</option>
+                <option value="Normal">Como foi o dia: Normal</option>
+                <option value="Difícil">Como foi o dia: Difícil</option>
+                <option value="Muito difícil">Como foi o dia: Muito difícil</option>
+              </select>
+            </div>
+
+            <div class="toolbar-row" id="editorial-planner-controls" hidden>
+              <select class="editorial-select" id="editorial-day" aria-label="Dia da semana">
+                <option value="Segunda">Segunda</option>
+                <option value="Terça">Terça</option>
+                <option value="Quarta">Quarta</option>
+                <option value="Quinta">Quinta</option>
+                <option value="Sexta">Sexta</option>
+                <option value="Sábado">Sábado</option>
+                <option value="Domingo">Domingo</option>
+              </select>
+              <select class="editorial-select" id="editorial-urgency" aria-label="Urgência">
+                <option value="Alta">Urgência: Alta</option>
+                <option value="Média">Urgência: Média</option>
+                <option value="Baixa">Urgência: Baixa</option>
+              </select>
+              <select class="editorial-select" id="editorial-effort" aria-label="Esforço necessário">
+                <option value="Rápido (15m)">Esforço: Rápido (15m)</option>
+                <option value="Médio (1h)">Esforço: Médio (1h)</option>
+                <option value="Profundo (2h+)">Esforço: Profundo (2h+)</option>
+              </select>
+              <button class="text-button" id="editorial-done-btn" type="button" aria-pressed="false">✓ Concluído</button>
+            </div>
+          </div>
+
+          <article class="editorial-paper">
+            <div class="editorial-kicker" id="editorial-kicker">Bloco de Notas · Leitura focada</div>
+            <input id="editorial-title" class="editorial-title-input" type="text" maxlength="180" placeholder="Título obrigatório...">
+            <textarea id="editorial-body" class="editorial-body-textarea" placeholder="Escreva aqui com calma..."></textarea>
+            <div class="editorial-footer">
+              <span id="editorial-stats">0 palavras · 0 caracteres</span>
+              <span id="editorial-updated">Atualizado agora</span>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <button class="focus-exit-fab" id="exit-focus" type="button">Sair do Silêncio Visual</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+const STORAGE_KEY = "meu-espaco-diario-bordo-v7";
+
+const DEFAULT_CATEGORIES = [
+  { id: 1, name: "Pessoal" },
+  { id: 2, name: "Estudos" },
+  { id: 3, name: "Trabalho" },
+  { id: 4, name: "Ideias" },
+  { id: 5, name: "Programação" },
+  { id: 6, name: "Outros" }
+];
+
+const DIARY_MOODS = ["Muito bom", "Bom", "Normal", "Difícil", "Muito difícil"];
+const PLANNER_URGENCIES = ["Alta", "Média", "Baixa"];
+
+const URGENCY_WEIGHT = { "Alta": 1, "Média": 2, "Baixa": 3 };
+const EFFORT_WEIGHT = { "Rápido (15m)": 1, "Médio (1h)": 2, "Profundo (2h+)": 3 };
+const MOOD_SCORE = { "Muito bom": 5, "Bom": 4, "Normal": 3, "Difícil": 2, "Muito difícil": 1 };
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function todayISO() {
+  const now = new Date();
+  const offset = now.getTimezoneOffset() * 60000;
+  return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+}
+
+function offsetISO(daysAgo) {
+  const now = new Date();
+  now.setDate(now.getDate() - daysAgo);
+  const offset = now.getTimezoneOffset() * 60000;
+  return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+}
+
+function formatDisplayDate(isoDate) {
+  if (!isoDate) return "Hoje";
+  const clean = String(isoDate).slice(0, 10);
+  const [y, m, d] = clean.split("-");
+  if (!y || !m || !d) return clean;
+  return `${d}/${m}/${y}`;
+}
+
+function formatShortDay(isoDate) {
+  if (!isoDate) return "";
+  const clean = String(isoDate).slice(0, 10);
+  const [, m, d] = clean.split("-");
+  return `${d}/${m}`;
+}
+
+function formatTimestamp(isoString) {
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return "Agora";
+  return date.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+/* ==========================================================================
+   ANIMAÇÃO ESCALONADA (STAGGER) AO CARREGAR ELEMENTOS ENTRE TELAS
+   ========================================================================== */
+function applyStaggerAnimation(container, selector, stepMs = 45, maxDelayMs = 360) {
+  if (!container) return;
+  const targets = Array.from(container.querySelectorAll(selector)).filter(el => !el.hidden);
+  targets.forEach((el, index) => {
+    el.classList.remove("stagger-item");
+    void el.offsetWidth;
+    el.style.setProperty("--stagger-delay", `${Math.min(index * stepMs, maxDelayMs)}ms`);
+    el.classList.add("stagger-item");
+  });
+}
+
+function defaultState() {
+  return {
+    theme: "light", activeNav: "overview", returnNav: "overview", isEditing: false,
+    editingKind: "notas", activeEditorialId: null, selectedDiaryMood: "Bom",
+    searchQuery: "", categoryFilter: "all", moodFilter: "all", urgencyFilter: "all",
+    monthFilter: todayISO().slice(0, 7), favOnly: false, pendingOnly: false,
+    categories: [], notes: [], diary_entries: [], planner_items: []
+  };
+}
+// O estado em memória serve somente à interface. Os dados permanentes vêm do Neon pela API.
+let state = defaultState();
+function saveState() { /* nenhum localStorage: persistência executada pela API */ }
+function nextId(collection) {
+  return collection.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1;
+}
+
+function getCategoryName(categoryId) {
+  if (categoryId === null || categoryId === undefined) return "Sem categoria";
+  const found = state.categories.find(c => Number(c.id) === Number(categoryId));
+  return found ? found.name : "Sem categoria";
+}
+
+function populateCategorySelects() {
+  const optionsHTML = [
+    ...state.categories.map(c => `<option value="${c.id}">${escapeHTML(c.name)}</option>`),
+    '<option value="">Sem categoria</option>'
+  ].join("");
+
+  document.querySelector("#quick-note-category").innerHTML = optionsHTML;
+  document.querySelector("#editorial-category").innerHTML = [
+    ...state.categories.map(c => `<option value="${c.id}">Categoria: ${escapeHTML(c.name)}</option>`),
+    '<option value="">Sem categoria</option>'
+  ].join("");
+}
+
+function showToast(message) {
+  const toast = document.querySelector("#toast");
+  toast.textContent = message;
+  toast.classList.add("is-visible");
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => toast.classList.remove("is-visible"), 2400);
+}
+
+function navigateTo(targetNav, animate = true) {
+  state.activeNav = targetNav;
+  state.isEditing = false;
+  state.searchQuery = "";
+  document.body.classList.remove("focus-mode");
+
+  applyChrome();
+  document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("is-active"));
+
+  if (targetNav === "overview") {
+    document.querySelector("#view-overview").classList.add("is-active");
+    renderOverview(animate);
+  } else {
+    document.querySelector("#view-module").classList.add("is-active");
+    renderModuleDrawer(animate);
+  }
+
+  saveState();
+}
+
+function applyChrome() {
+  const validThemes = ["light", "dark"];
+  if (!validThemes.includes(state.theme)) state.theme = "light";
+
+  document.documentElement.dataset.theme = state.theme;
+  document.documentElement.dataset.modulo = state.activeNav;
+  document.querySelector('meta[name="theme-color"]').content = state.theme === "light" ? "#b1c1d8" : "#27374e";
+  
+  const themeToggle = document.querySelector("#theme-toggle");
+  const themeIcon = document.querySelector("#theme-toggle-icon");
+  if (themeToggle && themeIcon) {
+    const isDark = state.theme === "dark";
+    themeToggle.setAttribute("aria-label", isDark ? "Ativar tema claro" : "Ativar tema escuro");
+    themeToggle.title = isDark ? "Modo claro" : "Modo escuro";
+    themeIcon.innerHTML = isDark
+      ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+      : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M20.2 15.3A8.5 8.5 0 0 1 8.7 3.8 8.5 8.5 0 1 0 20.2 15.3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  }
+
+  const badges = {
+    overview: "Visão Geral",
+    notas: "Bloco de Notas",
+    diario: "Diário de Bordo",
+    planner: "Planner Semanal"
+  };
+
+  document.querySelector("#module-badge").textContent = state.isEditing
+    ? `Editando · ${badges[state.activeNav] || "Item"}`
+    : (badges[state.activeNav] || "Meu Espaço");
+
+  document.querySelectorAll("[data-nav]").forEach(btn => {
+    btn.setAttribute("aria-pressed", String(!state.isEditing && btn.dataset.nav === state.activeNav));
+  });
+}
+
+function checkDiaryDateRule() {
+  const dateInput = document.querySelector("#diary-date");
+  const selectedDate = dateInput.value || todayISO();
+  dateInput.value = selectedDate;
+
+  const existing = state.diary_entries.find(e => e.entry_date === selectedDate);
+  const statusTag = document.querySelector("#diary-day-status");
+  const saveBtn = document.querySelector("#save-mood");
+
+  if (existing) {
+    statusTag.textContent = "Registro existente nesta data";
+    saveBtn.textContent = "Atualizar dia";
+    document.querySelector("#diary-title").value = existing.title;
+    document.querySelector("#mood-note").value = existing.content;
+    state.selectedDiaryMood = existing.mood || "Bom";
+  } else {
+    statusTag.textContent = "Disponível (1 por dia)";
+    saveBtn.textContent = "Salvar no Diário";
+    document.querySelector("#diary-title").value = "";
+    document.querySelector("#mood-note").value = "";
+  }
+
+  document.querySelectorAll("[data-mood]").forEach(button => {
+    button.setAttribute("aria-pressed", String(button.dataset.mood === state.selectedDiaryMood));
+  });
+}
+
+function sortPlannerItems(list) {
+  return [...list].sort((a, b) => {
+    if (Boolean(a.is_done) !== Boolean(b.is_done)) return Number(Boolean(a.is_done)) - Number(Boolean(b.is_done));
+    const uDiff = (URGENCY_WEIGHT[a.urgency] || 9) - (URGENCY_WEIGHT[b.urgency] || 9);
+    if (uDiff !== 0) return uDiff;
+    return (EFFORT_WEIGHT[a.effort] || 9) - (EFFORT_WEIGHT[b.effort] || 9);
+  });
+}
+
+function overviewCardItemMarkup(kind, item) {
+  if (kind === "planner") {
+    return `
+      <li class="entry-item ${item.is_done ? "is-done" : ""}">
+        <div>
+          <div class="entry-item__title-row">
+            <span class="urgency-badge urgency--${escapeHTML(item.urgency)}">${escapeHTML(item.urgency)}</span>
+            <span class="effort-badge">⚡ ${escapeHTML(item.effort)}</span>
+            <h4 class="entry-item__title">${escapeHTML(item.title)}</h4>
+          </div>
+          <span class="entry-item__meta">${escapeHTML(item.day_of_week || "Semana")} · ${item.is_done ? "Concluído" : "Pendente"}</span>
+        </div>
+        <div class="mini-btns">
+          <button class="mini-action" type="button" data-toggle-done="${item.id}" aria-pressed="${Boolean(item.is_done)}">${item.is_done ? "✓ Feito" : "Concluir"}</button>
+          <button class="mini-action" type="button" data-open-kind="planner" data-open-id="${item.id}">Abrir</button>
+        </div>
+      </li>`;
+  }
+
+  const isNote = kind === "notas";
+  const badgeText = isNote ? escapeHTML(getCategoryName(item.category_id)) : `${formatDisplayDate(item.entry_date)} · ${escapeHTML(item.mood || "Sem humor")}`;
+  const starHTML = isNote && item.is_favorite ? '<span class="fav-star" title="Favorita">★</span>' : "";
+  const text = item.content || "";
+
+  return `
+    <li class="entry-item">
+      <div>
+        <div class="entry-item__title-row">
+          ${starHTML}
+          <h4 class="entry-item__title">${escapeHTML(item.title)}</h4>
+        </div>
+        <p class="entry-item__excerpt">${escapeHTML(text.slice(0, 95))}${text.length > 95 ? "..." : ""}</p>
+        <span class="entry-item__meta">${badgeText} · Modificado: ${formatTimestamp(item.updated_at)}</span>
+      </div>
+      <div class="mini-btns">
+        <button class="mini-action" type="button" data-open-kind="${kind}" data-open-id="${item.id}">Abrir</button>
+        ${isNote ? `<button class="mini-action" type="button" data-toggle-fav="${item.id}" aria-pressed="${Boolean(item.is_favorite)}">${item.is_favorite ? "★" : "☆"}</button>` : ""}
+        ${isNote ? `<button class="mini-action" type="button" data-toggle-pin="${item.id}">${item.is_pinned ? "Fixada" : "Fixar"}</button>` : ""}
+      </div>
+    </li>`;
+}
+
+function renderOverview(animate = false) {
+  populateCategorySelects();
+  const pendingPlans = state.planner_items.filter(p => !p.is_done);
+
+  document.querySelector("#stat-notes-total").textContent = state.notes.length;
+  document.querySelector("#stat-diary-total").textContent = state.diary_entries.length;
+  document.querySelector("#stat-planner-total").textContent = pendingPlans.length;
+  document.querySelector("#today-date").textContent = formatDisplayDate(todayISO());
+
+  const topPlans = sortPlannerItems(pendingPlans).slice(0, 3);
+  document.querySelector("#overview-planner-list").innerHTML = topPlans.length
+    ? topPlans.map(p => overviewCardItemMarkup("planner", p)).join("")
+    : '<li class="entry-item"><p class="entry-item__excerpt">Nenhum plano pendente na semana.</p></li>';
+
+  const pinned = state.notes.filter(n => n.is_pinned);
+  document.querySelector("#pinned-count").textContent = `${pinned.length} ${pinned.length === 1 ? "item" : "itens"}`;
+  document.querySelector("#pinned-list").innerHTML = pinned.length
+    ? pinned.map(n => overviewCardItemMarkup("notas", n)).join("")
+    : '<li class="entry-item"><p class="entry-item__excerpt">Nenhuma anotação fixada no topo.</p></li>';
+
+  const recentUnified = [
+    ...state.notes.map(n => ({ kind: "notas", item: n })),
+    ...state.diary_entries.map(d => ({ kind: "diario", item: d })),
+    ...state.planner_items.map(p => ({ kind: "planner", item: p }))
+  ]
+    .sort((a, b) => new Date(b.item.updated_at) - new Date(a.item.updated_at))
+    .slice(0, 4);
+
+  document.querySelector("#recents-count").textContent = `${recentUnified.length} ${recentUnified.length === 1 ? "item" : "itens"}`;
+  document.querySelector("#recents-list").innerHTML = recentUnified.length
+    ? recentUnified.map(entry => overviewCardItemMarkup(entry.kind, entry.item)).join("")
+    : '<li class="entry-item"><p class="entry-item__excerpt">Nenhuma atividade recente.</p></li>';
+
+  if (animate) {
+    applyStaggerAnimation(document.querySelector("#view-overview"), ".brief-header, .brief-grid .card", 55, 320);
+  }
+}
+
+function renderCalmChart(diaryEntries) {
+  const wrap = document.querySelector("#calm-chart-wrap");
+  const summaryEl = document.querySelector("#calm-chart-summary");
+
+  let items = [...diaryEntries];
+  if (state.monthFilter) {
+    items = items.filter(e => (e.entry_date || "").startsWith(state.monthFilter));
+  }
+  items.sort((a, b) => (a.entry_date || "").localeCompare(b.entry_date || ""));
+
+  if (!items.length) {
+    summaryEl.textContent = "Sem registros no período selecionado para gerar a curva.";
+    wrap.innerHTML = '<p class="muted" style="padding: 16px 0;">Adicione registros no Diário para visualizar sua curva de serenidade ao longo do mês.</p>';
+    return;
+  }
+
+  const avg = items.reduce((acc, item) => acc + (MOOD_SCORE[item.mood] || 3), 0) / items.length;
+  let trendText = "Estável e equilibrado";
+  if (avg >= 4.2) trendText = "Predominantemente sereno e positivo";
+  else if (avg >= 3.2) trendText = "Leve e bem conduzido";
+  else if (avg < 2.6) trendText = "Período mais intenso — vale desacelerar";
+
+  summaryEl.textContent = `Média do período: ${avg.toFixed(1)}/5 · ${trendText} (${items.length} ${items.length === 1 ? "dia" : "dias"})`;
+
+  const width = 680;
+  const height = 175;
+  const padLeft = 86;
+  const padRight = 24;
+  const padTop = 20;
+  const padBottom = 30;
+  const plotW = width - padLeft - padRight;
+  const plotH = height - padTop - padBottom;
+
+  const yLabels = [
+    { score: 5, label: "Muito bom" },
+    { score: 4, label: "Bom" },
+    { score: 3, label: "Normal" },
+    { score: 2, label: "Difícil" },
+    { score: 1, label: "Muito difícil" }
+  ];
+
+  const getY = score => padTop + ((5 - score) / 4) * plotH;
+  const getX = index => items.length === 1
+    ? padLeft + plotW / 2
+    : padLeft + (index / (items.length - 1)) * plotW;
+
+  const gridLines = yLabels.map(row => {
+    const y = getY(row.score);
+    return `
+      <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="var(--borda)" stroke-dasharray="3 3" />
+      <text x="${padLeft - 10}" y="${y + 4}" text-anchor="end" font-size="10" fill="var(--texto-suave)" font-weight="600">${row.label}</text>`;
+  }).join("");
+
+  const coords = items.map((item, idx) => ({
+    x: getX(idx),
+    y: getY(MOOD_SCORE[item.mood] || 3),
+    item
+  }));
+
+  const linePoints = coords.map(p => `${p.x},${p.y}`).join(" ");
+  const areaPoints = coords.length > 1
+    ? `${coords[0].x},${padTop + plotH} ${linePoints} ${coords[coords.length - 1].x},${padTop + plotH}`
+    : "";
+
+  const dots = coords.map(p => {
+    const score = MOOD_SCORE[p.item.mood] || 3;
+    const dotColor = score >= 4 ? "var(--acento)" : score === 3 ? "var(--primario)" : "var(--secundario)";
+    const info = `${formatDisplayDate(p.item.entry_date)} · ${p.item.mood || "Sem humor"} — "${p.item.title}" (clique para editar)`;
+    return `
+      <g class="calm-point" data-entry-id="${p.item.id}" data-point-info="${escapeHTML(info)}" style="cursor:pointer;">
+        <circle cx="${p.x}" cy="${p.y}" r="14" fill="transparent" />
+        <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${dotColor}" stroke="var(--surface)" stroke-width="2" />
+        <text x="${p.x}" y="${height - 8}" text-anchor="middle" font-size="10" fill="var(--texto-suave)" font-weight="700">${formatShortDay(p.item.entry_date)}</text>
+      </g>`;
+  }).join("");
+
+  wrap.innerHTML = `
+    <svg class="calm-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Gráfico mensal de humor e serenidade">
+      <defs>
+        <linearGradient id="calmAreaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--acento)" stop-opacity="0.24" />
+          <stop offset="100%" stop-color="var(--secundario)" stop-opacity="0.03" />
+        </linearGradient>
+      </defs>
+      ${gridLines}
+      ${areaPoints ? `<polygon points="${areaPoints}" fill="url(#calmAreaGrad)" />` : ""}
+      ${coords.length > 1 ? `<polyline fill="none" stroke="var(--primario)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${linePoints}" />` : ""}
+      ${dots}
+    </svg>`;
+
+  wrap.querySelectorAll(".calm-point").forEach(node => {
+    node.addEventListener("mouseenter", () => {
+      document.querySelector("#calm-tooltip").textContent = node.dataset.pointInfo;
+    });
+    node.addEventListener("click", () => {
+      openEditorial("diario", Number(node.dataset.entryId), true);
+    });
+  });
+}
+
+function renderModuleDrawer(animate = false) {
+  const mod = state.activeNav;
+  const isNotes = mod === "notas";
+  const isDiary = mod === "diario";
+  const isPlanner = mod === "planner";
+
+  const headers = {
+    notas: {
+      eyebrow: "Gaveta · Bloco de Notas",
+      title: "Minhas Anotações",
+      sub: "Arquivo de conhecimento pessoal filtrado por categoria, fixadas e favoritas.",
+      btn: "+ Nova Nota",
+      placeholder: "Pesquisar anotações por título ou conteúdo..."
+    },
+    diario: {
+      eyebrow: "Gaveta · Diário de Bordo",
+      title: "Meu Diário & Serenidade",
+      sub: "Acompanhe sua curva emocional no mês e clique em qualquer ponto para abrir o registro.",
+      btn: "+ Registrar Dia",
+      placeholder: "Pesquisar memórias e reflexões..."
+    },
+    planner: {
+      eyebrow: "Gaveta · Planner Semanal",
+      title: "Planos da Semana",
+      sub: "Organizados automaticamente por Urgência e menor Esforço necessário para concluir.",
+      btn: "+ Plano Detalhado",
+      placeholder: "Pesquisar planos da semana..."
+    }
+  };
+
+  document.querySelector("#list-eyebrow").textContent = headers[mod].eyebrow;
+  document.querySelector("#list-heading").textContent = headers[mod].title;
+  document.querySelector("#list-subheading").textContent = headers[mod].sub;
+  document.querySelector("#module-new-btn").textContent = headers[mod].btn;
+  document.querySelector("#search-input").placeholder = headers[mod].placeholder;
+  document.querySelector("#search-input").value = state.searchQuery;
+
+  document.querySelector("#calm-chart-card").hidden = !isDiary;
+  document.querySelector("#planner-module-form").hidden = !isPlanner;
+  document.querySelector("#fav-only-btn").hidden = !isNotes;
+  document.querySelector("#fav-only-btn").setAttribute("aria-pressed", String(state.favOnly));
+  document.querySelector("#month-filter").hidden = !isDiary;
+  document.querySelector("#month-filter").value = state.monthFilter;
+  document.querySelector("#pending-only-btn").hidden = !isPlanner;
+  document.querySelector("#pending-only-btn").setAttribute("aria-pressed", String(state.pendingOnly));
+
+  const filtersContainer = document.querySelector("#dynamic-filters");
+  if (isNotes) {
+    const chips = [
+      `<button class="filter-chip" type="button" data-cat-filter="all" aria-pressed="${state.categoryFilter === "all"}">Todas as categorias</button>`,
+      ...state.categories.map(cat => `
+        <button class="filter-chip" type="button" data-cat-filter="${cat.id}" aria-pressed="${String(state.categoryFilter) === String(cat.id)}">
+          ${escapeHTML(cat.name)}
+        </button>`),
+      `<button class="filter-chip" type="button" data-cat-filter="uncategorized" aria-pressed="${state.categoryFilter === "uncategorized"}">Sem categoria</button>`
+    ];
+    filtersContainer.innerHTML = chips.join("");
+  } else if (isDiary) {
+    const moods = ["all", ...DIARY_MOODS];
+    filtersContainer.innerHTML = moods.map(mood => `
+      <button class="filter-chip" type="button" data-mood-filter="${escapeHTML(mood)}" aria-pressed="${state.moodFilter === mood}">
+        ${mood === "all" ? "Todos os dias" : escapeHTML(mood)}
+      </button>`).join("");
+  } else {
+    const urgencies = ["all", ...PLANNER_URGENCIES];
+    filtersContainer.innerHTML = urgencies.map(urg => `
+      <button class="filter-chip" type="button" data-urgency-filter="${escapeHTML(urg)}" aria-pressed="${state.urgencyFilter === urg}">
+        ${urg === "all" ? "Todas as urgências" : `Urgência ${escapeHTML(urg)}`}
+      </button>`).join("");
+  }
+
+  if (isDiary) renderCalmChart(state.diary_entries);
+
+  const query = state.searchQuery.trim().toLowerCase();
+  const stream = document.querySelector("#timeline-stream");
+
+  if (isNotes) {
+    let items = [...state.notes];
+    if (query) items = items.filter(n => n.title.toLowerCase().includes(query) || (n.content || "").toLowerCase().includes(query));
+    if (state.categoryFilter === "uncategorized") items = items.filter(n => n.category_id === null || n.category_id === undefined);
+    else if (state.categoryFilter !== "all") items = items.filter(n => Number(n.category_id) === Number(state.categoryFilter));
+    if (state.favOnly) items = items.filter(n => n.is_favorite);
+    items.sort((a, b) => Number(Boolean(b.is_pinned)) - Number(Boolean(a.is_pinned)) || new Date(b.updated_at) - new Date(a.updated_at));
+
+    if (!items.length) {
+      stream.innerHTML = `<article class="timeline-node"><p class="timeline-node__body">Nenhuma anotação encontrada com os filtros atuais.</p></article>`;
+    } else {
+      stream.innerHTML = items.map(note => `
+        <article class="timeline-node">
+          <div class="timeline-node__header">
+            <span class="timeline-node__date">${note.is_pinned ? "📌 Fixada · " : ""}Categoria: ${escapeHTML(getCategoryName(note.category_id))} · Atualizado: ${formatTimestamp(note.updated_at)}</span>
+            <span class="mood-pill">${note.is_favorite ? "★ Favorita" : "Anotação"}</span>
+          </div>
+          <h3 class="timeline-node__title">${escapeHTML(note.title)}</h3>
+          <p class="timeline-node__body">${escapeHTML(note.content)}</p>
+          <div class="mini-btns">
+            <button class="mini-action" type="button" data-open-kind="notas" data-open-id="${note.id}">Editar</button>
+            <button class="mini-action" type="button" data-toggle-fav="${note.id}" aria-pressed="${Boolean(note.is_favorite)}">${note.is_favorite ? "★ Favorita" : "☆ Favoritar"}</button>
+            <button class="mini-action" type="button" data-toggle-pin="${note.id}">${note.is_pinned ? "Desafixar" : "Fixar"}</button>
+            <button class="mini-action mini-action--danger" type="button" data-delete-kind="notas" data-delete-id="${note.id}">Excluir</button>
+          </div>
+        </article>`).join("");
+    }
+  } else if (isDiary) {
+    let items = [...state.diary_entries];
+    if (query) items = items.filter(d => d.title.toLowerCase().includes(query) || (d.content || "").toLowerCase().includes(query));
+    if (state.moodFilter !== "all") items = items.filter(d => d.mood === state.moodFilter);
+    if (state.monthFilter) items = items.filter(d => (d.entry_date || "").startsWith(state.monthFilter));
+    items.sort((a, b) => (b.entry_date || "").localeCompare(a.entry_date || ""));
+
+    if (!items.length) {
+      stream.innerHTML = `<article class="timeline-node"><p class="timeline-node__body">Nenhum registro do diário encontrado neste período.</p></article>`;
+    } else {
+      stream.innerHTML = items.map(entry => `
+        <article class="timeline-node">
+          <div class="timeline-node__header">
+            <span class="timeline-node__date">Data do registro: ${formatDisplayDate(entry.entry_date)}</span>
+            <span class="mood-pill">Dia: ${escapeHTML(entry.mood || "Sem humor")}</span>
+          </div>
+          <h3 class="timeline-node__title">${escapeHTML(entry.title)}</h3>
+          <p class="timeline-node__body">${escapeHTML(entry.content)}</p>
+          <div class="mini-btns">
+            <button class="mini-action" type="button" data-open-kind="diario" data-open-id="${entry.id}">Editar</button>
+            <button class="mini-action mini-action--danger" type="button" data-delete-kind="diario" data-delete-id="${entry.id}">Excluir</button>
+          </div>
+        </article>`).join("");
+    }
+  } else {
+    let items = [...state.planner_items];
+    if (query) items = items.filter(p => p.title.toLowerCase().includes(query) || (p.content || "").toLowerCase().includes(query));
+    if (state.urgencyFilter !== "all") items = items.filter(p => p.urgency === state.urgencyFilter);
+    if (state.pendingOnly) items = items.filter(p => !p.is_done);
+    items = sortPlannerItems(items);
+
+    if (!items.length) {
+      stream.innerHTML = `<article class="timeline-node"><p class="timeline-node__body">Nenhum plano encontrado com os filtros atuais.</p></article>`;
+    } else {
+      stream.innerHTML = items.map(plan => `
+        <article class="timeline-node ${plan.is_done ? "is-done" : ""}">
+          <div class="timeline-node__header">
+            <span class="timeline-node__date">${escapeHTML(plan.day_of_week || "Semana")} · ${plan.is_done ? "Concluído" : "Pendente"}</span>
+            <div class="mini-btns">
+              <span class="urgency-badge urgency--${escapeHTML(plan.urgency)}">Urgência ${escapeHTML(plan.urgency)}</span>
+              <span class="effort-badge">⚡ Esforço: ${escapeHTML(plan.effort)}</span>
+            </div>
+          </div>
+          <h3 class="timeline-node__title">${escapeHTML(plan.title)}</h3>
+          ${plan.content ? `<p class="timeline-node__body">${escapeHTML(plan.content)}</p>` : ""}
+          <div class="mini-btns">
+            <button class="mini-action" type="button" data-toggle-done="${plan.id}" aria-pressed="${Boolean(plan.is_done)}">${plan.is_done ? "✓ Concluído" : "Marcar feito"}</button>
+            <button class="mini-action" type="button" data-open-kind="planner" data-open-id="${plan.id}">Editar</button>
+            <button class="mini-action mini-action--danger" type="button" data-delete-kind="planner" data-delete-id="${plan.id}">Excluir</button>
+          </div>
+        </article>`).join("");
+    }
+  }
+
+  if (animate) {
+    applyStaggerAnimation(
+      document.querySelector("#view-module"),
+      ".timeline-toolbar, .calm-chart-card, .planner-quick-form, .search-bar-grid, .timeline-filters, .timeline-node",
+      45,
+      360
+    );
+  }
+}
+
+function updateEditorialStats() {
+  const text = document.querySelector("#editorial-body").value;
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  document.querySelector("#editorial-stats").textContent =
+    `${words} ${words === 1 ? "palavra" : "palavras"} · ${text.length} ${text.length === 1 ? "caractere" : "caracteres"}`;
+}
+
+function getCollectionByKind(kind) {
+  if (kind === "notas") return state.notes;
+  if (kind === "diario") return state.diary_entries;
+  return state.planner_items;
+}
+
+function openEditorial(kind, id, animate = true) {
+  const collection = getCollectionByKind(kind);
+  const item = collection.find(e => Number(e.id) === Number(id));
+  if (!item) return;
+
+  populateCategorySelects();
+  if (!state.isEditing) state.returnNav = state.activeNav;
+  state.activeNav = kind;
+  state.editingKind = kind;
+  state.isEditing = true;
+  state.activeEditorialId = Number(id);
+
+  applyChrome();
+  document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("is-active"));
+  const editorialView = document.querySelector("#view-editorial");
+  editorialView.classList.add("is-active");
+
+  const isNotes = kind === "notas";
+  const isDiary = kind === "diario";
+  const isPlanner = kind === "planner";
+
+  document.querySelector("#editorial-notes-controls").hidden = !isNotes;
+  document.querySelector("#editorial-diary-controls").hidden = !isDiary;
+  document.querySelector("#editorial-planner-controls").hidden = !isPlanner;
+
+  if (isNotes) {
+    document.querySelector("#editorial-category").value = item.category_id ?? "";
+    const favBtn = document.querySelector("#editorial-fav-btn");
+    favBtn.setAttribute("aria-pressed", String(Boolean(item.is_favorite)));
+    favBtn.textContent = item.is_favorite ? "★ Favorita" : "☆ Favoritar";
+
+    const pinBtn = document.querySelector("#editorial-pin-btn");
+    pinBtn.setAttribute("aria-pressed", String(Boolean(item.is_pinned)));
+    pinBtn.textContent = item.is_pinned ? "📌 Fixada" : "📌 Fixar";
+    document.querySelector("#editorial-kicker").textContent = `Bloco de Notas · ${getCategoryName(item.category_id)}`;
+  } else if (isDiary) {
+    document.querySelector("#editorial-date").value = item.entry_date || todayISO();
+    document.querySelector("#editorial-mood").value = item.mood || "Bom";
+    document.querySelector("#editorial-kicker").textContent = `Diário de Bordo · ${formatDisplayDate(item.entry_date)}`;
+  } else {
+    document.querySelector("#editorial-day").value = item.day_of_week || "Semana";
+    document.querySelector("#editorial-urgency").value = item.urgency || "Média";
+    document.querySelector("#editorial-effort").value = item.effort || "Médio (1h)";
+    const doneBtn = document.querySelector("#editorial-done-btn");
+    doneBtn.setAttribute("aria-pressed", String(Boolean(item.is_done)));
+    doneBtn.textContent = item.is_done ? "✓ Concluído" : "Marcar concluído";
+    document.querySelector("#editorial-kicker").textContent = `Planner Semanal · ${item.day_of_week || "Semana"} · Urgência ${item.urgency}`;
+  }
+
+  document.querySelector("#editorial-title").value = item.title;
+  document.querySelector("#editorial-body").value = item.content || "";
+  document.querySelector("#editorial-updated").textContent = `Modificado: ${formatTimestamp(item.updated_at)}`;
+  updateEditorialStats();
+
+  if (animate) {
+    applyStaggerAnimation(editorialView, ".editorial-bar, .editorial-meta-bar, .editorial-paper", 55, 220);
+  }
+}
+
+function refreshActiveScreen() {
+  checkDiaryDateRule();
+  if (state.isEditing) {
+    openEditorial(state.editingKind, state.activeEditorialId, false);
+  } else {
+    navigateTo(state.activeNav, false);
+  }
+}
+
+// Integração com a API Express. Os dados reais estão no PostgreSQL/Neon.
+const ENDPOINT = { notas: '/notes', diario: '/diary', planner: '/planner' };
+let selectedWeek = weekMonday(new Date());
+let loadingData = false;
+function weekMonday(date) {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+}
+function shiftWeek(week, days) {
+  const [y,m,d]=week.split('-').map(Number);
+  const date=new Date(y,m-1,d+days);
+  return weekMonday(date);
+}
+function dateFromISO(iso){ const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d); }
+function renderWeekPeriod() {
+  const end = dateFromISO(selectedWeek);
+  end.setDate(end.getDate()+6);
+  document.querySelector('#week-period').textContent =
+    `${formatDisplayDate(selectedWeek)} a ${formatDisplayDate([end.getFullYear(),String(end.getMonth()+1).padStart(2,'0'),String(end.getDate()).padStart(2,'0')].join('-'))}`;
+}
+let refreshingSession=null;
+async function api(path, options={}) {
+  const request = async () => fetch('/api'+path, {
+    method: options.method || 'GET', credentials:'include',
+    headers: options.body===undefined ? {} : {'Content-Type':'application/json'},
+    body: options.body===undefined ? undefined : JSON.stringify(options.body)
+  });
+  let response=await request();
+  if(response.status===401 && !path.startsWith('/auth/')){
+    if(!refreshingSession){
+      refreshingSession=fetch('/api/auth/refresh',{method:'POST',credentials:'include'}).finally(()=>{refreshingSession=null;});
+    }
+    const refresh=await refreshingSession;
+    if(refresh.ok) response=await request();
+    else { window.parent.postMessage({type:'meu-espaco-session-expired'},location.origin); throw new Error('Sua sessão expirou. Entre novamente.'); }
+  }
+  if(response.status===204) return null;
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(payload.error?.message || `Erro HTTP ${response.status}`);
+  return payload;
+}
+async function fetchAll(path) {
+  const data=[];
+  for(let page=1;page<=30;page++) {
+    const sep=path.includes('?')?'&':'?';
+    const payload=await api(`${path}${sep}page=${page}&limit=100`);
+    const rows=payload.data || [];
+    data.push(...rows);
+    if(!payload.pagination || page>=payload.pagination.totalPages) break;
+  }
+  return data;
+}
+async function reloadAll() {
+  if(loadingData)return;
+  loadingData=true;
+  try{
+    const [categories, notes, diary, planner] = await Promise.all([
+      api('/categories'), fetchAll('/notes'), fetchAll('/diary'),
+      api(`/planner?week_start_date=${selectedWeek}`)
+    ]);
+    state.categories=categories.data || [];
+    state.notes=notes;
+    state.diary_entries=diary;
+    state.planner_items=planner.data || [];
+    renderWeekPeriod();
+    if(state.isEditing) {
+      const collection=getCollectionByKind(state.editingKind);
+      if(collection.some(x=>Number(x.id)===Number(state.activeEditorialId)))
+        openEditorial(state.editingKind,state.activeEditorialId,false);
+      else navigateTo(state.returnNav||state.editingKind,false);
+    } else refreshActiveScreen();
+  } catch(error) { showToast(error.message); console.error('Erro ao carregar dados:',error); }
+  finally {loadingData=false;}
+}
+async function persist(kind,method,id,body) {
+  return api(ENDPOINT[kind]+(id===null?'':'/'+id),{method,body});
+}
+function attempt(action) {
+  return Promise.resolve().then(action).catch(error=>{showToast(error.message);console.error(error);});
+}
+const draftId=()=>-Date.now();
+function draftFor(kind) {
+  const now=new Date().toISOString();
+  if(kind==='notas')return {id:draftId(),title:'Nova anotação',content:'',category_id:null,is_pinned:false,is_favorite:false,created_at:now,updated_at:now};
+  if(kind==='diario')return {id:draftId(),title:`Registro de ${formatDisplayDate(todayISO())}`,content:'',entry_date:todayISO(),mood:'Bom',created_at:now,updated_at:now};
+  return {id:draftId(),week_start_date:selectedWeek,title:'Novo plano semanal',content:'',day_of_week:'Segunda',urgency:'Média',effort:'Médio (1h)',is_done:false,created_at:now,updated_at:now};
+}
+document.addEventListener('click', event => {
+  const nav=event.target.closest('[data-nav]');
+  if(nav){ navigateTo(nav.dataset.nav,true);return; }
+  const cat=event.target.closest('[data-cat-filter]');
+  if(cat){state.categoryFilter=cat.dataset.catFilter;renderModuleDrawer(true);return;}
+  const mood=event.target.closest('[data-mood-filter]');
+  if(mood){state.moodFilter=mood.dataset.moodFilter;renderModuleDrawer(true);return;}
+  const urg=event.target.closest('[data-urgency-filter]');
+  if(urg){state.urgencyFilter=urg.dataset.urgencyFilter;renderModuleDrawer(true);return;}
+  const opener=event.target.closest('[data-open-id]');
+  if(opener){openEditorial(opener.dataset.openKind,Number(opener.dataset.openId),true);return;}
+  const pin=event.target.closest('[data-toggle-pin]');
+  if(pin) return void attempt(async()=>{
+    const n=state.notes.find(x=>x.id===Number(pin.dataset.togglePin)); if(!n)return;
+    await persist('notas','PATCH',n.id,{is_pinned:!n.is_pinned}); await reloadAll();
+    showToast(n.is_pinned?'Anotação fixada':'Anotação desafixada');
+  });
+  const fav=event.target.closest('[data-toggle-fav]');
+  if(fav) return void attempt(async()=>{
+    const n=state.notes.find(x=>x.id===Number(fav.dataset.toggleFav)); if(!n)return;
+    await persist('notas','PATCH',n.id,{is_favorite:!n.is_favorite});await reloadAll();showToast('Favoritos atualizados');
+  });
+  const done=event.target.closest('[data-toggle-done]');
+  if(done) return void attempt(async()=>{
+    const p=state.planner_items.find(x=>x.id===Number(done.dataset.toggleDone));if(!p)return;
+    await persist('planner','PATCH',p.id,{is_done:!p.is_done});await reloadAll();showToast('Status atualizado');
+  });
+  const del=event.target.closest('[data-delete-id]');
+  if(del) return void attempt(async()=>{
+    if(!window.confirm('Excluir definitivamente este registro?'))return;
+    await persist(del.dataset.deleteKind,'DELETE',Number(del.dataset.deleteId));
+    await reloadAll();showToast('Registro excluído');
+  });
+});
+document.querySelector('#theme-toggle').addEventListener('click',()=>{
+  state.theme=state.theme==='dark'?'light':'dark';applyChrome();
+  showToast(state.theme==='dark'?'Modo escuro ativado':'Modo claro ativado');
+});
+document.querySelector('#account-button').addEventListener('click',()=>window.parent.postMessage({type:'meu-espaco-account'},location.origin));
+document.querySelector('#logout-button').addEventListener('click',()=>window.parent.postMessage({type:'meu-espaco-logout'},location.origin));
+document.querySelector('#previous-week').addEventListener('click',()=>attempt(async()=>{selectedWeek=shiftWeek(selectedWeek,-7);await reloadAll();}));
+document.querySelector('#next-week').addEventListener('click',()=>attempt(async()=>{selectedWeek=shiftWeek(selectedWeek,7);await reloadAll();}));
+document.querySelector('#current-week').addEventListener('click',()=>attempt(async()=>{selectedWeek=weekMonday(new Date());await reloadAll();}));
+document.querySelector('#module-new-btn').addEventListener('click',()=>{
+  const kind=state.activeNav;
+  const draft=draftFor(kind);
+  getCollectionByKind(kind).unshift(draft);
+  openEditorial(kind,draft.id,true);
+});
+document.querySelector('#editorial-back-btn').addEventListener('click',()=>{
+  const kind=state.editingKind;
+  const items=getCollectionByKind(kind);
+  if(Number(state.activeEditorialId)<0){const i=items.findIndex(x=>x.id===state.activeEditorialId);if(i>=0)items.splice(i,1);}
+  navigateTo(state.returnNav||kind,true);
+});
+document.querySelector('#save-today').addEventListener('click',()=>attempt(async()=>{
+  const title=document.querySelector('#quick-note-title').value.trim();
+  const content=document.querySelector('#today-note').value.trim();
+  const rawCat=document.querySelector('#quick-note-category').value;
+  if(!title||!content){showToast('Preencha título e conteúdo da anotação');return;}
+  await persist('notas','POST',null,{title,content,category_id:rawCat?Number(rawCat):null});
+  document.querySelector('#quick-note-title').value='';document.querySelector('#today-note').value='';
+  await reloadAll();showToast('Anotação salva no Neon');
+}));
+document.querySelector('#open-today-editorial').addEventListener('click',()=>{
+  const draft=draftFor('notas');
+  draft.title=document.querySelector('#quick-note-title').value.trim()||'Nova anotação';
+  draft.content=document.querySelector('#today-note').value;
+  const raw=document.querySelector('#quick-note-category').value;
+  draft.category_id=raw?Number(raw):null;
+  state.notes.unshift(draft);
+  document.querySelector('#quick-note-title').value='';document.querySelector('#today-note').value='';
+  openEditorial('notas',draft.id,true);
+});
+document.querySelector('#diary-date').addEventListener('change',checkDiaryDateRule);
+document.querySelectorAll('[data-mood]').forEach(b=>b.addEventListener('click',()=>{
+  state.selectedDiaryMood=b.dataset.mood;
+  document.querySelectorAll('[data-mood]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mood===state.selectedDiaryMood)));
+}));
+document.querySelector('#save-mood').addEventListener('click',()=>attempt(async()=>{
+  const entry_date=document.querySelector('#diary-date').value||todayISO();
+  const title=document.querySelector('#diary-title').value.trim();
+  const content=document.querySelector('#mood-note').value.trim();
+  if(!title||!content){showToast('Preencha título e conteúdo do diário');return;}
+  const item=state.diary_entries.find(x=>x.entry_date===entry_date);
+  const body={entry_date,title,content,mood:state.selectedDiaryMood};
+  await persist('diario',item?'PATCH':'POST',item?.id??null,body);
+  await reloadAll();showToast('Registro salvo no Neon');
+}));
+document.querySelector('#planner-module-form').addEventListener('submit',event=>{event.preventDefault();attempt(async()=>{
+  const title=document.querySelector('#qp-title').value.trim();
+  if(!title)return;
+  await persist('planner','POST',null,{
+    week_start_date:selectedWeek,title,content:'',day_of_week:document.querySelector('#qp-day').value,
+    urgency:document.querySelector('#qp-urgency').value,effort:document.querySelector('#qp-effort').value
+  });
+  document.querySelector('#qp-title').value='';await reloadAll();showToast('Plano adicionado à semana');
+});});
+document.querySelector('#search-input').addEventListener('input',e=>{state.searchQuery=e.target.value;renderModuleDrawer(false);});
+document.querySelector('#month-filter').addEventListener('change',e=>{state.monthFilter=e.target.value;renderModuleDrawer(true);});
+document.querySelector('#fav-only-btn').addEventListener('click',()=>{state.favOnly=!state.favOnly;renderModuleDrawer(true);});
+document.querySelector('#pending-only-btn').addEventListener('click',()=>{state.pendingOnly=!state.pendingOnly;renderModuleDrawer(true);});
+document.querySelector('#editorial-body').addEventListener('input',updateEditorialStats);
+document.querySelector('#editorial-fav-btn').addEventListener('click',()=>attempt(async()=>{
+  const n=state.notes.find(x=>x.id===state.activeEditorialId);if(!n)return;
+  // Drafts have not yet been saved in PostgreSQL.
+  if(n.id<0){n.is_favorite=!n.is_favorite;openEditorial('notas',n.id,false);return;}
+  await persist('notas','PATCH',n.id,{is_favorite:!n.is_favorite});await reloadAll();
+}));
+document.querySelector('#editorial-pin-btn').addEventListener('click',()=>attempt(async()=>{
+  const n=state.notes.find(x=>x.id===state.activeEditorialId);if(!n)return;
+  if(n.id<0){n.is_pinned=!n.is_pinned;openEditorial('notas',n.id,false);return;}
+  await persist('notas','PATCH',n.id,{is_pinned:!n.is_pinned});await reloadAll();
+}));
+document.querySelector('#editorial-done-btn').addEventListener('click',()=>attempt(async()=>{
+  const p=state.planner_items.find(x=>x.id===state.activeEditorialId);if(!p)return;
+  if(p.id<0){p.is_done=!p.is_done;openEditorial('planner',p.id,false);return;}
+  await persist('planner','PATCH',p.id,{is_done:!p.is_done});await reloadAll();
+}));
+document.querySelector('#save-editorial').addEventListener('click',()=>attempt(async()=>{
+  const kind=state.editingKind;
+  const item=getCollectionByKind(kind).find(x=>x.id===state.activeEditorialId);
+  if(!item)return;
+  const title=document.querySelector('#editorial-title').value.trim();
+  const content=document.querySelector('#editorial-body').value;
+  if(!title|| (kind!=='planner'&&!content.trim())){showToast('Preencha título e conteúdo');return;}
+  let body={title,content};
+  if(kind==='notas'){
+    const raw=document.querySelector('#editorial-category').value;
+    body={...body,category_id:raw?Number(raw):null,is_favorite:Boolean(item.is_favorite),is_pinned:Boolean(item.is_pinned)};
+  }else if(kind==='diario'){
+    body={...body,entry_date:document.querySelector('#editorial-date').value,mood:document.querySelector('#editorial-mood').value};
+  }else{
+    body={...body,week_start_date:selectedWeek,day_of_week:document.querySelector('#editorial-day').value,
+      urgency:document.querySelector('#editorial-urgency').value,effort:document.querySelector('#editorial-effort').value,is_done:Boolean(item.is_done)};
+  }
+  const isNew=item.id<0;
+  await persist(kind,isNew?'POST':'PATCH',isNew?null:item.id,body);
+  state.isEditing=false;
+  navigateTo(state.returnNav||kind,true);
+  await reloadAll();showToast('Alterações salvas no Neon');
+}));
+document.querySelector('#delete-editorial').addEventListener('click',()=>attempt(async()=>{
+  const kind=state.editingKind,id=Number(state.activeEditorialId);
+  if(id>0){if(!window.confirm('Excluir definitivamente este registro?'))return;await persist(kind,'DELETE',id);}
+  else{const items=getCollectionByKind(kind);const idx=items.findIndex(x=>x.id===id);if(idx>=0)items.splice(idx,1);}
+  state.isEditing=false;navigateTo(state.returnNav||kind,true);await reloadAll();showToast('Registro excluído');
+}));
+document.querySelector('#focus-toggle').addEventListener('click',()=>document.body.classList.add('focus-mode'));
+document.querySelector('#exit-focus').addEventListener('click',()=>document.body.classList.remove('focus-mode'));
+// Atualiza a seleção de semana apenas no módulo Planner; o resto do layout é idêntico ao original.
+const oldRenderModuleDrawer=renderModuleDrawer;
+renderModuleDrawer=function(animate=false){
+  document.querySelector('#week-select').hidden=state.activeNav!=='planner';
+  renderWeekPeriod();
+  return oldRenderModuleDrawer(animate);
+};
+document.querySelector('#diary-date').value=todayISO();
+renderWeekPeriod();
+// Sem dados fictícios: carregamento real do Neon antes de preencher os cartões.
+reloadAll();
+</script>
+</body>
+</html>
