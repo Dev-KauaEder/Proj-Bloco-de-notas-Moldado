@@ -5,7 +5,7 @@ async function rawFetch(path, options={}) {
 }
 export async function api(path,options={}) {
   let response=await rawFetch(path,options);
-  if(response.status===401 && !['/auth/login','/auth/register','/auth/refresh','/auth/forgot-password','/auth/reset-password'].includes(path)) {
+  if(response.status===401 && !['/auth/login','/auth/register','/auth/refresh','/auth/forgot-password','/auth/verify-reset-code','/auth/reset-password'].includes(path)) {
     if(!refreshing) refreshing=rawFetch('/auth/refresh',{method:'POST'}).finally(()=>{refreshing=null;});
     const refreshed=await refreshing;
     if(refreshed.ok) response=await rawFetch(path,options);

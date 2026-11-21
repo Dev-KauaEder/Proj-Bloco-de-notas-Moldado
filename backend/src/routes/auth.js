@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
-import { randomInt, createHmac, timingSafeEqual } from 'node:crypto';
+import { randomInt, randomBytes, createHmac, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { query, transaction } from '../lib/db.js';
 import { asyncRoute, httpError, parse } from '../lib/http.js';
@@ -11,7 +11,8 @@ const router=Router();
 const userColumns='id,name,email';
 const defaults=['Pessoal','Estudos','Trabalho','Ideias','Programação','Outros'];
 const resetSecret=process.env.RESET_CODE_SECRET;
-const codeHash=(userId,code)=>createHmac('sha256',resetSecret).update(`${userId}:${code}`).digest('hex');
+const grantHash=(userId,token)=>createHmac('sha256',resetSecret).update(`grant:${userId}:${token}`).digest('hex');
+const codeHash=(userId,code)=>createHmac('sha256',resetSecret).update(`recovery:${userId}:${code}`).digest('hex');
 router.post('/register',asyncRoute(async(req,res)=>{
   const v=parse(z.object({name,email,password}).strict(),req.body);
   const hash=await bcrypt.hash(v.password,12);
@@ -55,42 +56,71 @@ router.get('/me',authenticate,asyncRoute(async(req,res)=>{
 router.post('/forgot-password',asyncRoute(async(req,res)=>{
   const v=parse(z.object({email}).strict(),req.body);
   if(!resetSecret || resetSecret.length<32) throw httpError(503,'EMAIL_NOT_CONFIGURED','Recuperação de senha ainda não configurada.');
-  if(!process.env.SMTP_HOST || !process.env.SMTP_FROM) throw httpError(503,'EMAIL_NOT_CONFIGURED','Recuperação de senha ainda não configurada.');
+  if(!['SMTP_HOST','SMTP_PORT','SMTP_USER','SMTP_PASSWORD','SMTP_FROM'].every(key=>process.env[key])) throw httpError(503,'EMAIL_NOT_CONFIGURED','Recuperação de senha ainda não configurada.');
   const generic={data:{message:'Se a conta estiver cadastrada, você receberá um código de recuperação.'}};
   const {rows}=await query('SELECT id,email FROM users WHERE LOWER(BTRIM(email))=$1',[v.email]);
   if(!rows.length) return res.json(generic);
   const user=rows[0];
-  const last=await query('SELECT created_at FROM password_reset_codes WHERE user_id=$1 ORDER BY created_at DESC LIMIT 1',[user.id]);
-  if(last.rows.length && Date.now()-new Date(last.rows[0].created_at).getTime()<60000) return res.json(generic);
   const code=String(randomInt(0,1000000)).padStart(6,'0');
-  await transaction(async client=>{
+  const issuedId=await transaction(async client=>{
+    await client.query('SELECT id FROM users WHERE id=$1 FOR UPDATE',[user.id]);
+    const last=await client.query('SELECT created_at FROM password_reset_codes WHERE user_id=$1 ORDER BY created_at DESC LIMIT 1',[user.id]);
+    if(last.rows.length && Date.now()-new Date(last.rows[0].created_at).getTime()<60000) return null;
     await client.query('UPDATE password_reset_codes SET consumed_at=NOW() WHERE user_id=$1 AND consumed_at IS NULL',[user.id]);
-    await client.query("INSERT INTO password_reset_codes(user_id,code_hash,expires_at) VALUES($1,$2,NOW()+INTERVAL '10 minutes')",[user.id,codeHash(user.id,code)]);
+    const result=await client.query("INSERT INTO password_reset_codes(user_id,code_hash,expires_at) VALUES($1,$2,NOW()+INTERVAL '10 minutes') RETURNING id",[user.id,codeHash(user.id,code)]);
+    return result.rows[0].id;
   });
-  await sendRecoveryEmail(user.email,code);
+  if(issuedId){
+    try{await sendRecoveryEmail(user.email,code);}
+    catch(error){
+      await query('UPDATE password_reset_codes SET consumed_at=NOW() WHERE id=$1 AND consumed_at IS NULL',[issuedId]);
+      console.error('Falha ao enviar código de recuperação por e-mail:',error.code||error.message);
+    }
+  }
   res.json(generic);
 }));
-router.post('/reset-password',asyncRoute(async(req,res)=>{
-  const v=parse(z.object({email,code:z.string().regex(/^\d{6}$/),new_password:password}).strict(),req.body);
-  const {rows}=await query('SELECT id FROM users WHERE LOWER(BTRIM(email))=$1',[v.email]);
-  if(!rows.length) throw httpError(400,'INVALID_CODE','Código inválido ou expirado.');
-  if(!resetSecret || resetSecret.length<32) throw httpError(503,'EMAIL_NOT_CONFIGURED','Recuperação de senha ainda não configurada.');
-  const userId=rows[0].id;
-  const hashed=await bcrypt.hash(v.new_password,12);
-  await transaction(async client=>{
+const invalidCode=()=>httpError(400,'INVALID_CODE','Código inválido ou expirado.');
+const checkResetSecret=()=>{if(!resetSecret || resetSecret.length<32) throw httpError(503,'EMAIL_NOT_CONFIGURED','Recuperação de senha ainda não configurada.');};
+router.post('/verify-reset-code',asyncRoute(async(req,res)=>{
+  res.set('Cache-Control','no-store');
+  const v=parse(z.object({email,code:z.string().regex(/^\d{6}$/)}).strict(),req.body);
+  checkResetSecret();
+  const token=randomBytes(32).toString('hex');
+  const valid=await transaction(async client=>{
+    const {rows}=await client.query('SELECT id FROM users WHERE LOWER(BTRIM(email))=$1 FOR UPDATE',[v.email]);
+    if(!rows.length)return false;
+    const userId=rows[0].id;
     const result=await client.query('SELECT id,code_hash,attempts FROM password_reset_codes WHERE user_id=$1 AND consumed_at IS NULL AND expires_at>NOW() ORDER BY created_at DESC LIMIT 1 FOR UPDATE',[userId]);
     const entry=result.rows[0];
-    if(!entry || entry.attempts>=5) throw httpError(400,'INVALID_CODE','Código inválido ou expirado.');
-    if(!timingSafeEqual(Buffer.from(entry.code_hash,'hex'),Buffer.from(codeHash(userId,v.code),'hex'))) {
+    if(!entry || entry.attempts>=5)return false;
+    if(!timingSafeEqual(Buffer.from(entry.code_hash,'hex'),Buffer.from(codeHash(userId,v.code),'hex'))){
       await client.query('UPDATE password_reset_codes SET attempts=attempts+1 WHERE id=$1',[entry.id]);
-      // Persist attempt before returning error; never throw inside this transaction.
-      return {invalid:true};
+      return false;
     }
+    await client.query('UPDATE password_reset_codes SET code_hash=$1,attempts=5 WHERE id=$2',[grantHash(userId,token),entry.id]);
+    return true;
+  });
+  if(!valid)throw invalidCode();
+  res.json({data:{reset_token:token}});
+}));
+router.post('/reset-password',asyncRoute(async(req,res)=>{
+  res.set('Cache-Control','no-store');
+  const v=parse(z.object({email,reset_token:z.string().regex(/^[a-f0-9]{64}$/),new_password:password}).strict(),req.body);
+  checkResetSecret();
+  const valid=await transaction(async client=>{
+    const {rows}=await client.query('SELECT id FROM users WHERE LOWER(BTRIM(email))=$1 FOR UPDATE',[v.email]);
+    if(!rows.length)return false;
+    const userId=rows[0].id;
+    const result=await client.query('SELECT id,code_hash FROM password_reset_codes WHERE user_id=$1 AND consumed_at IS NULL AND expires_at>NOW() AND attempts=5 ORDER BY created_at DESC LIMIT 1 FOR UPDATE',[userId]);
+    const entry=result.rows[0];
+    if(!entry || !timingSafeEqual(Buffer.from(entry.code_hash,'hex'),Buffer.from(grantHash(userId,v.reset_token),'hex')))return false;
+    const hashed=await bcrypt.hash(v.new_password,12);
     await client.query('UPDATE users SET password_hash=$1,failed_login_attempts=0,locked_until=NULL WHERE id=$2',[hashed,userId]);
     await client.query('UPDATE password_reset_codes SET consumed_at=NOW() WHERE user_id=$1 AND consumed_at IS NULL',[userId]);
     await revokeAllSessions(userId,client);
-    return {invalid:false};
-  }).then(result=>{if(result.invalid) throw httpError(400,'INVALID_CODE','Código inválido ou expirado.');});
+    return true;
+  });
+  if(!valid)throw httpError(400,'INVALID_RESET_TOKEN','Autorização inválida ou expirada. Solicite outro código.');
   clearCookies(res);
   res.json({data:{message:'Senha alterada. Faça login novamente.'}});
 }));

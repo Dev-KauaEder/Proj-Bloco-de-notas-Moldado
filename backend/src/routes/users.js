@@ -10,7 +10,7 @@ import { sendRecoveryEmail } from '../lib/email.js';
 
 const router = Router();
 router.use(authenticate);
-const codeHash = (userId, code) => createHmac('sha256', process.env.RESET_CODE_SECRET).update(`${userId}:${code}`).digest('hex');
+const codeHash = (userId, code) => createHmac('sha256', process.env.RESET_CODE_SECRET).update(`change:${userId}:${code}`).digest('hex');
 const emailReady = () => Boolean(process.env.RESET_CODE_SECRET?.length >= 32 &&
   ['SMTP_HOST','SMTP_PORT','SMTP_USER','SMTP_PASSWORD','SMTP_FROM'].every(k => process.env[k]));
 

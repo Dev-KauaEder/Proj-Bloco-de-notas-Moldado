@@ -1,0 +1,68 @@
+.settings-shell[data-theme="dark"] {
+  --surface: #344354;
+  --text: #DCE3EB;
+  --muted: #A7B5C5;
+  --border: #141E2B;
+  --soft: #415267;
+  --accent: #E67755;
+  min-height: 100dvh;
+  color-scheme: dark;
+  color: var(--text);
+  background: #222D3B;
+}
+
+.settings-shell[data-theme="dark"] .panel {
+  border-color: var(--border);
+  box-shadow: 3px 3px 0 #151F2C;
+}
+
+.settings-shell[data-theme="dark"] .eyebrow {
+  color: #F39A7D;
+}
+
+.settings-shell[data-theme="dark"] .notice.error {
+  background: #5B363C;
+  color: #F0BEC2;
+}
+
+.settings-shell[data-theme="dark"] .notice.success {
+  background: #35483D;
+  color: #B7D7BF;
+}
+
+.settings-shell[data-theme="dark"] > button {
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--soft);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.settings-shell[data-theme="dark"] > button:hover {
+  background: #4B5C70;
+}
+
+.settings-shell[data-theme="dark"] .primary {
+  border-color: #141E2B;
+  background: #E67755;
+  color: #222D3B;
+}
+
+.settings-shell[data-theme="dark"] .primary:hover {
+  background: #D96B4B;
+}
+
+.settings-shell[data-theme="dark"] .secondary {
+  border-color: var(--border);
+  background: var(--soft);
+  color: var(--text);
+}
+
+.settings-shell[data-theme="dark"] .secondary:hover {
+  background: #4B5C70;
+}
+
+.settings-shell[data-theme="dark"] :focus-visible {
+  outline-color: #E67755;
+}
