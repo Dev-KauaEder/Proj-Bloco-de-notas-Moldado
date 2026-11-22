@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#cbd7e7">
+  <title>Sem conexão — Meu Espaço Pessoal</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #253249;
+      background: #cbd7e7;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+      display: grid;
+      place-items: center;
+    }
+    main {
+      width: min(100%, 430px);
+      padding: 32px;
+      border: 2px solid #425f86;
+      border-radius: 18px;
+      background: #f4f6fb;
+      box-shadow: 5px 5px 0 #425f86;
+      text-align: center;
+    }
+    .icon {
+      display: grid;
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 20px;
+      place-items: center;
+      border-radius: 16px;
+      background: #dfe7f4;
+      color: #425f86;
+    }
+    h1 { margin: 0 0 12px; font-size: 1.65rem; }
+    p { margin: 0; line-height: 1.6; }
+    button {
+      min-height: 48px;
+      margin-top: 24px;
+      padding: 10px 20px;
+      border: 2px solid #344d70;
+      border-radius: 10px;
+      background: #4c678a;
+      box-shadow: 3px 3px 0 #344d70;
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:focus-visible { outline: 3px solid #e67755; outline-offset: 3px; }
+    @media (max-width: 380px) { main { padding: 24px 20px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="32" height="32" fill="none">
+        <path d="M3 9a9 9 0 0 1 15-6l2 2M21 3v5h-5M21 15a9 9 0 0 1-15 6l-2-2m0 5v-5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M12 8v4m0 4h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h1>Sem conexão</h1>
+    <p>Conecte-se à internet para acessar os registros armazenados com segurança no servidor. Os dados pessoais não ficam salvos neste dispositivo.</p>
+    <button id="retry" type="button">Tentar novamente</button>
+  </main>
+  <script>document.querySelector('#retry').addEventListener('click', () => window.location.reload());</script>
+</body>
+</html>

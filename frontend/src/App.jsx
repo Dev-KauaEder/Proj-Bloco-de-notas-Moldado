@@ -1,17 +1,18 @@
-import { useEffect,useState,createContext,useContext } from 'react';
+import { useEffect,useRef,useState,createContext,useContext } from 'react';
 import { Routes,Route,Navigate,useNavigate } from 'react-router-dom';
-import { api } from './api';
+import { api,ApiConnectionError,markConnectionOffline } from './api';
 import Auth from './pages/Auth';
 import Profile from './pages/Profile';
 import './settings-theme.css';
 const AuthContext=createContext(null);
 export const useAuth=()=>useContext(AuthContext);
 function OriginalShell(){
- const {setUser,setTheme}=useAuth();const navigate=useNavigate();
+ const {setUser,setTheme,theme}=useAuth();const navigate=useNavigate();
  useEffect(()=>{
    async function onMessage(event){
      if(event.origin!==location.origin || event.source!==document.querySelector('#original-interface')?.contentWindow)return;
      if(event.data?.type==='meu-espaco-theme'&&['light','dark'].includes(event.data.theme)){setTheme(event.data.theme);return;}
+     if(event.data?.type==='meu-espaco-connection'&&typeof event.data.online==='boolean'){window.dispatchEvent(new CustomEvent('meu-espaco:connection-status',{detail:{online:event.data.online}}));return;}
      if(event.data?.type==='meu-espaco-account')navigate('/settings');
      if(event.data?.type==='meu-espaco-session-expired'){setUser(null);navigate('/login');}
      if(event.data?.type==='meu-espaco-logout'){
@@ -30,11 +31,98 @@ function SettingsShell(){
    <Profile/>
  </div>;
 }
+
+function OfflineScreen({ onRetry, checking }) {
+ return <main className="offline-screen">
+   <section className="offline-card" aria-labelledby="offline-title">
+     <div className="offline-icon" aria-hidden="true">!</div>
+     <h1 id="offline-title">Sem conexão</h1>
+     <p>Conecte-se à internet para consultar os registros armazenados no servidor. Seus dados pessoais não são salvos neste dispositivo.</p>
+     <button className="primary" type="button" onClick={onRetry} disabled={checking}>
+       {checking?'Verificando conexão...':'Tentar novamente'}
+     </button>
+   </section>
+ </main>;
+}
+
+function ConnectionNotice({ onRetry, checking, theme }) {
+ return <div className="connection-notice" data-theme={theme} role="status" aria-live="polite">
+   <span>Sem conexão. Os dados já carregados continuam disponíveis; conecte-se para consultar ou salvar alterações.</span>
+   <button type="button" onClick={onRetry} disabled={checking}>
+     {checking?'Verificando...':'Tentar novamente'}
+   </button>
+ </div>;
+}
+
 export default function App(){
  const [user,setUser]=useState(null),[theme,setTheme]=useState('light'),[loading,setLoading]=useState(true);
- useEffect(()=>{api('/auth/me').then(r=>setUser(r.data.user)).catch(()=>setUser(null)).finally(()=>setLoading(false));},[]);
+ const [connectionOnline,setConnectionOnline]=useState(()=>navigator.onLine),[checkingConnection,setCheckingConnection]=useState(false);
+ const connectionCheck=useRef(null);
+ const retryConnection=useRef(()=>{});
+ const isOffline=!navigator.onLine||!connectionOnline;
+ useEffect(()=>{
+   const onConnectionStatus=event=>setConnectionOnline(event.detail.online);
+   const onOffline=()=>{markConnectionOffline();setConnectionOnline(false);};
+   const checkConnection=()=>{
+     const iframe=document.querySelector('#original-interface');
+     if(iframe?.contentWindow){
+       iframe.contentWindow.postMessage({type:'meu-espaco-check-connection'},location.origin);
+       return;
+     }
+     if(connectionCheck.current)return connectionCheck.current;
+     setCheckingConnection(true);
+     connectionCheck.current=api('/auth/me')
+       .then(response=>{setUser(response.data.user);})
+       .catch(error=>{
+         if(error instanceof ApiConnectionError)return;
+         if(error.status===401)setUser(null);
+         else console.error('Não foi possível validar a sessão após reconectar:',error);
+       })
+       .finally(()=>{connectionCheck.current=null;setCheckingConnection(false);});
+     return connectionCheck.current;
+   };
+   retryConnection.current=checkConnection;
+   window.addEventListener('meu-espaco:connection-status',onConnectionStatus);
+   window.addEventListener('offline',onOffline);
+   window.addEventListener('online',checkConnection);
+   if(!navigator.onLine)onOffline();
+   return()=>{
+     window.removeEventListener('meu-espaco:connection-status',onConnectionStatus);
+     window.removeEventListener('offline',onOffline);
+     window.removeEventListener('online',checkConnection);
+   };
+ },[]);
+ useEffect(()=>{
+   document.querySelector('meta[name="theme-color"]').content=theme==='dark'?'#222D3B':'#cbd7e7';
+ },[theme]);
+ useEffect(()=>{
+   api('/auth/me')
+     .then(response=>setUser(response.data.user))
+     .catch(error=>{
+       if(error instanceof ApiConnectionError)return;
+       setUser(null);
+     })
+     .finally(()=>setLoading(false));
+ },[]);
+ useEffect(()=>{
+   const selector='button.primary,form button[type="submit"],button[title^="Excluir"],button[title="Favoritar"],button[title="Fixar"],button.task-check';
+   const updateControls=()=>document.querySelectorAll(selector).forEach(button=>{
+     if(isOffline&&!button.disabled&&!button.closest('.connection-notice,.offline-card')){
+       button.dataset.disabledWhileOffline='true';
+       button.disabled=true;
+     }else if(!isOffline&&button.dataset.disabledWhileOffline==='true'){
+       delete button.dataset.disabledWhileOffline;
+       button.disabled=false;
+     }
+   });
+   updateControls();
+   const observer=new MutationObserver(updateControls);
+   observer.observe(document.body,{childList:true,subtree:true});
+   return()=>observer.disconnect();
+ },[isOffline]);
  if(loading)return <div style={{padding:30,fontFamily:'system-ui'}}>Carregando...</div>;
- return <AuthContext.Provider value={{user,setUser,theme,setTheme}}><Routes>
+ if(!user&&!connectionOnline)return <OfflineScreen onRetry={()=>retryConnection.current()} checking={checkingConnection}/>;
+ return <AuthContext.Provider value={{user,setUser,theme,setTheme}}>{user&&isOffline&&location.pathname==='/settings'&&<ConnectionNotice onRetry={()=>retryConnection.current()} checking={checkingConnection} theme={theme}/>}<Routes>
    <Route path="/login" element={user?<Navigate to="/"/>:<Auth/>}/>
    <Route path="/register" element={user?<Navigate to="/"/>:<Auth/>}/>
    <Route path="/forgot-password" element={user?<Navigate to="/"/>:<Auth/>}/>

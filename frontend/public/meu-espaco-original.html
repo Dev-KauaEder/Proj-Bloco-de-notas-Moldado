@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-theme="light" data-modulo="overview">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#b1c1d8">
   <title>Meu Espaço — Diário de Bordo, Notas & Planner</title>
   <style>
@@ -785,6 +785,61 @@ body.focus-mode .focus-exit-fab { display: inline-flex; align-items: center; }
 @media (prefers-reduced-motion: reduce) {
   .topbar { transition-duration: 0.01ms; }
 }
+.connection-banner {
+  position: fixed;
+  z-index: 20;
+  top: calc(env(safe-area-inset-top, 0px) + 70px);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(100% - 24px, 720px);
+  padding: 9px 13px;
+  transform: translateX(-50%);
+  border: 2px solid #425F86;
+  border-radius: 0 0 12px 12px;
+  background: #DFE7F4;
+  box-shadow: 3px 3px 0 #425F86;
+  color: #253249;
+  font-size: 13px;
+  font-weight: 700;
+}
+.connection-banner button {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 7px 12px;
+  border: 2px solid #344D70;
+  border-radius: 8px;
+  background: #4C678A;
+  color: #fff;
+  font: inherit;
+  white-space: nowrap;
+}
+.connection-banner button:focus-visible { outline: 3px solid #E67755; outline-offset: 3px; }
+.connection-banner button:disabled { opacity: .65; }
+:root[data-theme="dark"] .connection-banner {
+  border-color: #141E2B;
+  background: #344354;
+  box-shadow: 3px 3px 0 #151F2C;
+  color: #DCE3EB;
+}
+:root[data-theme="dark"] .connection-banner button {
+  border-color: #141E2B;
+  background: #E67755;
+  color: #222D3B;
+}
+.is-offline .primary-button,
+.is-offline [data-toggle-pin],
+.is-offline [data-toggle-fav],
+.is-offline [data-toggle-done],
+.is-offline [data-delete-id] { opacity: .55; cursor: not-allowed; }
+@media (max-width: 480px) {
+  .connection-banner { align-items: flex-start; flex-direction: column; gap: 6px; }
+  .connection-banner button { align-self: flex-end; }
+}
+@media (max-width: 768px) {
+  .connection-banner { top: calc(env(safe-area-inset-top, 0px) + 52px); }
+}
   
 [hidden] { display: none !important; }
 .week-select { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
@@ -794,6 +849,10 @@ body.focus-mode .focus-exit-fab { display: inline-flex; align-items: center; }
 </style>
 </head>
 <body>
+  <div class="connection-banner" id="connection-banner" role="status" aria-live="polite" hidden>
+    <span>Sem conexão. Os dados já carregados continuam disponíveis; conecte-se para consultar ou salvar alterações.</span>
+    <button id="connection-retry" type="button">Tentar novamente</button>
+  </div>
   <div class="app-shell" id="app-shell">
     <header class="topbar">
       <div class="topbar__inner">
@@ -1235,7 +1294,7 @@ function applyChrome() {
 
   document.documentElement.dataset.theme = state.theme;
   document.documentElement.dataset.modulo = state.activeNav;
-  document.querySelector('meta[name="theme-color"]').content = state.theme === "light" ? "#b1c1d8" : "#27374e";
+  document.querySelector('meta[name="theme-color"]').content = state.theme === "light" ? "#cbd7e7" : "#222D3B";
   
   const themeToggle = document.querySelector("#theme-toggle");
   const themeIcon = document.querySelector("#theme-toggle-icon");
@@ -1726,6 +1785,78 @@ function refreshActiveScreen() {
 const ENDPOINT = { notas: '/notes', diario: '/diary', planner: '/planner' };
 let selectedWeek = weekMonday(new Date());
 let loadingData = false;
+let connectionCheck = null;
+let refreshAfterReconnect = false;
+let isOffline = !navigator.onLine;
+const connectionBanner = document.querySelector('#connection-banner');
+const onlineOnlyControls = '.primary-button,.danger-button,.mood-btn,[data-toggle-pin],[data-toggle-fav],[data-toggle-done],[data-delete-id],#open-today-editorial,#editorial-fav-btn,#editorial-pin-btn,#editorial-done-btn,#quick-note-title,#quick-note-category,#today-note,#diary-date,#diary-title,#mood-note,#qp-title,#qp-day,#qp-urgency,#qp-effort,#editorial-title,#editorial-body,#editorial-date,#editorial-mood,#editorial-day,#editorial-urgency,#editorial-effort,#editorial-category';
+function hasUnsavedForm() {
+  if (state.isEditing) return true;
+  const activeInputs = state.activeNav === 'overview'
+    ? ['#quick-note-title', '#today-note', '#diary-title', '#mood-note']
+    : state.activeNav === 'planner' && !document.querySelector('#planner-module-form').hidden
+      ? ['#qp-title']
+      : [];
+  return activeInputs.some(selector => document.querySelector(selector).value.trim() !== '');
+}
+function reloadPendingData() {
+  if (!refreshAfterReconnect || hasUnsavedForm()) return;
+  reloadAll();
+}
+function updateOfflineControls() {
+  document.querySelectorAll(onlineOnlyControls).forEach(button => {
+    if (isOffline && !button.disabled) {
+      button.dataset.disabledWhileOffline = 'true';
+      button.disabled = true;
+    } else if (!isOffline && button.dataset.disabledWhileOffline === 'true') {
+      delete button.dataset.disabledWhileOffline;
+      button.disabled = false;
+    }
+  });
+}
+function setConnectionStatus(online) {
+  const restored = isOffline && online;
+  isOffline = !online;
+  document.documentElement.classList.toggle('is-offline', isOffline);
+  connectionBanner.hidden = online;
+  connectionBanner.querySelector('button').disabled = !online && !!connectionCheck;
+  updateOfflineControls();
+  window.parent.postMessage({ type: 'meu-espaco-connection', online }, location.origin);
+  if (restored && !connectionCheck) window.setTimeout(verifyConnection, 0);
+}
+const offlineControlsObserver = new MutationObserver(() => {
+  if (isOffline) updateOfflineControls();
+});
+offlineControlsObserver.observe(document.querySelector('#app-shell'), { childList: true, subtree: true });
+async function verifyConnection() {
+  if (connectionCheck) return connectionCheck;
+  connectionBanner.querySelector('button').disabled = true;
+  connectionCheck = (async () => {
+    try {
+      await api('/auth/me');
+      if (hasUnsavedForm()) refreshAfterReconnect = true;
+      else await reloadAll();
+    } catch (error) {
+      if (error.status === 401) {
+        window.parent.postMessage({ type: 'meu-espaco-session-expired' }, location.origin);
+      }
+    } finally {
+      connectionCheck = null;
+      connectionBanner.querySelector('button').disabled = false;
+    }
+  })();
+  return connectionCheck;
+}
+window.addEventListener('offline', () => setConnectionStatus(false));
+window.addEventListener('online', verifyConnection);
+document.querySelector('#connection-retry').addEventListener('click', verifyConnection);
+document.addEventListener('focusout', () => window.setTimeout(reloadPendingData, 0));
+window.addEventListener('message', event => {
+  if (event.origin === location.origin && event.source === window.parent && event.data?.type === 'meu-espaco-check-connection') {
+    verifyConnection();
+  }
+});
+if (isOffline) setConnectionStatus(false);
 function weekMonday(date) {
   const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
@@ -1745,15 +1876,27 @@ function renderWeekPeriod() {
 }
 let refreshingSession=null;
 async function api(path, options={}) {
-  const request = async () => fetch('/api'+path, {
-    method: options.method || 'GET', credentials:'include',
-    headers: options.body===undefined ? {} : {'Content-Type':'application/json'},
-    body: options.body===undefined ? undefined : JSON.stringify(options.body)
-  });
+  const request = async () => {
+    try {
+      const response = await fetch('/api'+path, {
+        method: options.method || 'GET', credentials:'include', cache:'no-store',
+        headers: options.body===undefined ? {} : {'Content-Type':'application/json'},
+        body: options.body===undefined ? undefined : JSON.stringify(options.body)
+      });
+      setConnectionStatus(response.status < 500);
+      return response;
+    } catch (error) {
+      setConnectionStatus(false);
+      throw error;
+    }
+  };
   let response=await request();
   if(response.status===401 && !path.startsWith('/auth/')){
     if(!refreshingSession){
-      refreshingSession=fetch('/api/auth/refresh',{method:'POST',credentials:'include'}).finally(()=>{refreshingSession=null;});
+      refreshingSession=fetch('/api/auth/refresh',{method:'POST',credentials:'include',cache:'no-store'})
+        .then(refresh=>{setConnectionStatus(refresh.status<500);return refresh;})
+        .catch(error=>{setConnectionStatus(false);throw error;})
+        .finally(()=>{refreshingSession=null;});
     }
     const refresh=await refreshingSession;
     if(refresh.ok) response=await request();
@@ -1787,6 +1930,7 @@ async function reloadAll() {
     state.notes=notes;
     state.diary_entries=diary;
     state.planner_items=planner.data || [];
+    refreshAfterReconnect=false;
     renderWeekPeriod();
     if(state.isEditing) {
       const collection=getCollectionByKind(state.editingKind);
@@ -1861,7 +2005,7 @@ window.addEventListener('resize',()=>{
 });
 document.addEventListener('click', event => {
   const nav=event.target.closest('[data-nav]');
-  if(nav){ closeMobileMenu(true);navigateTo(nav.dataset.nav,true);return; }
+  if(nav){ closeMobileMenu(true);navigateTo(nav.dataset.nav,true);reloadPendingData();return; }
   const cat=event.target.closest('[data-cat-filter]');
   if(cat){state.categoryFilter=cat.dataset.catFilter;renderModuleDrawer(true);return;}
   const mood=event.target.closest('[data-mood-filter]');
@@ -1921,6 +2065,7 @@ document.querySelector('#editorial-back-btn').addEventListener('click',()=>{
   const items=getCollectionByKind(kind);
   if(Number(state.activeEditorialId)<0){const i=items.findIndex(x=>x.id===state.activeEditorialId);if(i>=0)items.splice(i,1);}
   navigateTo(state.returnNav||kind,true);
+  reloadPendingData();
 });
 document.querySelector('#save-today').addEventListener('click',()=>attempt(async()=>{
   const title=document.querySelector('#quick-note-title').value.trim();
