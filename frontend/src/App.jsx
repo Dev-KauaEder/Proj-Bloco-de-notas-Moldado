@@ -1,8 +1,9 @@
-import { useEffect,useRef,useState,createContext,useContext } from 'react';
+import { useCallback,useEffect,useRef,useState,createContext,useContext } from 'react';
 import { Routes,Route,Navigate,useNavigate } from 'react-router-dom';
 import { api,ApiConnectionError,markConnectionOffline } from './api';
 import Auth from './pages/Auth';
 import Profile from './pages/Profile';
+import SplashScreen from './components/SplashScreen';
 import './settings-theme.css';
 const AuthContext=createContext(null);
 export const useAuth=()=>useContext(AuthContext);
@@ -32,14 +33,18 @@ function SettingsShell(){
  </div>;
 }
 
-function OfflineScreen({ onRetry, checking }) {
+function StartupIssue({ onRetry, checking, error }) {
+ const title=error?'Não foi possível iniciar':'Sem conexão';
+ const description=error
+   ? 'Não foi possível verificar sua sessão. Confira a conexão e tente novamente.'
+   : 'Conecte-se à internet para consultar os registros armazenados no servidor. Seus dados pessoais não são salvos neste dispositivo.';
  return <main className="offline-screen">
-   <section className="offline-card" aria-labelledby="offline-title">
+   <section className="offline-card" aria-labelledby="startup-issue-title" role={error?'alert':'region'}>
      <div className="offline-icon" aria-hidden="true">!</div>
-     <h1 id="offline-title">Sem conexão</h1>
-     <p>Conecte-se à internet para consultar os registros armazenados no servidor. Seus dados pessoais não são salvos neste dispositivo.</p>
+     <h1 id="startup-issue-title">{title}</h1>
+     <p>{description}</p>
      <button className="primary" type="button" onClick={onRetry} disabled={checking}>
-       {checking?'Verificando conexão...':'Tentar novamente'}
+       {checking?'Verificando...':'Tentar novamente'}
      </button>
    </section>
  </main>;
@@ -55,14 +60,69 @@ function ConnectionNotice({ onRetry, checking, theme }) {
 }
 
 export default function App(){
- const [user,setUser]=useState(null),[theme,setTheme]=useState('light'),[loading,setLoading]=useState(true);
+ const [user,setUser]=useState(null),[theme,setTheme]=useState('light');
+ const [startupStatus,setStartupStatus]=useState('checking'),[startupError,setStartupError]=useState('');
  const [connectionOnline,setConnectionOnline]=useState(()=>navigator.onLine),[checkingConnection,setCheckingConnection]=useState(false);
  const connectionCheck=useRef(null);
+ const startupRequestStarted=useRef(false);
+ const splashIntroComplete=useRef(false);
+ const sessionCheck=useRef(null);
  const retryConnection=useRef(()=>{});
+ const [splashMounted,setSplashMounted]=useState(true);
+ const [splashIntroDone,setSplashIntroDone]=useState(false);
+ const [splashExiting,setSplashExiting]=useState(false);
  const isOffline=!navigator.onLine||!connectionOnline;
+ const verifySession=useCallback(()=>{
+   if(sessionCheck.current)return sessionCheck.current;
+   const controller=new AbortController();
+   const timeout=window.setTimeout(()=>controller.abort(),12000);
+   setCheckingConnection(true);
+   const request=api('/auth/me',{signal:controller.signal})
+     .then(response=>{
+       setUser(response.data.user);
+       setStartupError('');
+       setStartupStatus('ready');
+       setConnectionOnline(true);
+     })
+     .catch(error=>{
+       if(error instanceof ApiConnectionError){
+         setStartupStatus('offline');
+         setConnectionOnline(false);
+         return;
+       }
+       if(error.status===401){
+         setUser(null);
+         setStartupError('');
+         setStartupStatus('ready');
+         setConnectionOnline(true);
+         return;
+       }
+       setStartupError(error.name==='AbortError'
+         ? 'A verificação da sessão demorou demais.'
+         : error.message||'Ocorreu um erro inesperado.');
+       setStartupStatus('error');
+     })
+     .finally(()=>{
+       window.clearTimeout(timeout);
+       sessionCheck.current=null;
+       setCheckingConnection(false);
+     });
+   sessionCheck.current=request;
+   return request;
+ },[]);
+ const handleSplashIntroComplete=useCallback(()=>{
+   if(splashIntroComplete.current)return;
+   splashIntroComplete.current=true;
+   setSplashIntroDone(true);
+ },[]);
+ const handleSplashExitComplete=useCallback(()=>setSplashMounted(false),[]);
  useEffect(()=>{
    const onConnectionStatus=event=>setConnectionOnline(event.detail.online);
-   const onOffline=()=>{markConnectionOffline();setConnectionOnline(false);};
+   const onOffline=()=>{
+     markConnectionOffline();
+     setConnectionOnline(false);
+     setStartupStatus(current=>current==='checking'?'offline':current);
+   };
    const checkConnection=()=>{
      const iframe=document.querySelector('#original-interface');
      if(iframe?.contentWindow){
@@ -70,15 +130,7 @@ export default function App(){
        return;
      }
      if(connectionCheck.current)return connectionCheck.current;
-     setCheckingConnection(true);
-     connectionCheck.current=api('/auth/me')
-       .then(response=>{setUser(response.data.user);})
-       .catch(error=>{
-         if(error instanceof ApiConnectionError)return;
-         if(error.status===401)setUser(null);
-         else console.error('Não foi possível validar a sessão após reconectar:',error);
-       })
-       .finally(()=>{connectionCheck.current=null;setCheckingConnection(false);});
+     connectionCheck.current=verifySession().finally(()=>{connectionCheck.current=null;});
      return connectionCheck.current;
    };
    retryConnection.current=checkConnection;
@@ -91,19 +143,18 @@ export default function App(){
      window.removeEventListener('offline',onOffline);
      window.removeEventListener('online',checkConnection);
    };
- },[]);
+ },[verifySession]);
  useEffect(()=>{
    document.querySelector('meta[name="theme-color"]').content=theme==='dark'?'#222D3B':'#cbd7e7';
  },[theme]);
  useEffect(()=>{
-   api('/auth/me')
-     .then(response=>setUser(response.data.user))
-     .catch(error=>{
-       if(error instanceof ApiConnectionError)return;
-       setUser(null);
-     })
-     .finally(()=>setLoading(false));
- },[]);
+   if(startupRequestStarted.current)return;
+   startupRequestStarted.current=true;
+   verifySession();
+ },[verifySession]);
+ useEffect(()=>{
+   if(startupStatus!=='checking'&&splashIntroDone)setSplashExiting(true);
+ },[startupStatus,splashIntroDone]);
  useEffect(()=>{
    const selector='button.primary,form button[type="submit"],button[title^="Excluir"],button[title="Favoritar"],button[title="Fixar"],button.task-check';
    const updateControls=()=>document.querySelectorAll(selector).forEach(button=>{
@@ -120,14 +171,28 @@ export default function App(){
    observer.observe(document.body,{childList:true,subtree:true});
    return()=>observer.disconnect();
  },[isOffline]);
- if(loading)return <div style={{padding:30,fontFamily:'system-ui'}}>Carregando...</div>;
- if(!user&&!connectionOnline)return <OfflineScreen onRetry={()=>retryConnection.current()} checking={checkingConnection}/>;
- return <AuthContext.Provider value={{user,setUser,theme,setTheme}}>{user&&isOffline&&location.pathname==='/settings'&&<ConnectionNotice onRetry={()=>retryConnection.current()} checking={checkingConnection} theme={theme}/>}<Routes>
-   <Route path="/login" element={user?<Navigate to="/"/>:<Auth/>}/>
-   <Route path="/register" element={user?<Navigate to="/"/>:<Auth/>}/>
-   <Route path="/forgot-password" element={user?<Navigate to="/"/>:<Auth/>}/>
-   <Route path="/reset-password" element={user?<Navigate to="/"/>:<Auth/>}/>
-   <Route path="/settings" element={user?<SettingsShell/>:<Navigate to="/login"/>}/>
-   <Route path="/*" element={user?<OriginalShell/>:<Navigate to="/login"/>}/>
- </Routes></AuthContext.Provider>;
+ const retryStartup=()=>{
+   if(!navigator.onLine){markConnectionOffline();setStartupStatus('offline');return;}
+   setStartupError('');
+   setStartupStatus('checking');
+   verifySession();
+ };
+ let content;
+ if(startupStatus==='checking'){
+   content=<div className="startup-placeholder" aria-hidden="true"/>;
+ }else if(startupStatus==='error'){
+   content=<StartupIssue onRetry={retryStartup} checking={checkingConnection} error={startupError}/>;
+ }else if(startupStatus==='offline'||(!user&&!connectionOnline)){
+   content=<StartupIssue onRetry={retryStartup} checking={checkingConnection}/>;
+ }else{
+   content=<AuthContext.Provider value={{user,setUser,theme,setTheme}}>{user&&isOffline&&location.pathname==='/settings'&&<ConnectionNotice onRetry={()=>retryConnection.current()} checking={checkingConnection} theme={theme}/>}<Routes>
+     <Route path="/login" element={user?<Navigate to="/"/>:<Auth/>}/>
+     <Route path="/register" element={user?<Navigate to="/"/>:<Auth/>}/>
+     <Route path="/forgot-password" element={user?<Navigate to="/"/>:<Auth/>}/>
+     <Route path="/reset-password" element={user?<Navigate to="/"/>:<Auth/>}/>
+     <Route path="/settings" element={user?<SettingsShell/>:<Navigate to="/login"/>}/>
+     <Route path="/*" element={user?<OriginalShell/>:<Navigate to="/login"/>}/>
+   </Routes></AuthContext.Provider>;
+ }
+ return <>{content}{splashMounted&&<SplashScreen loading={startupStatus==='checking'} exiting={splashExiting} onIntroComplete={handleSplashIntroComplete} onExitComplete={handleSplashExitComplete}/>}</>;
 }

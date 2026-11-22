@@ -30,6 +30,7 @@ function pwaServiceWorker() {
       for (const path of files) {
         const relativePath = path.slice(outputDir.length + 1).split(sep).join('/');
         if (relativePath === 'service-worker.js') continue;
+        if (['imagens/cozy-workspace.png', 'imagens/splash-preview.png'].includes(relativePath)) continue;
         const isViteAsset = /^assets\/.+\.(?:js|css)$/.test(relativePath);
         const isPublicAsset = relativePath !== 'index.html' && !relativePath.startsWith('assets/');
         if (!isViteAsset && !isPublicAsset && relativePath !== 'index.html') continue;
