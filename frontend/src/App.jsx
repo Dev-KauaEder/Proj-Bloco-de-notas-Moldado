@@ -23,12 +23,12 @@ function OriginalShell(){
    window.addEventListener('message',onMessage);
    return()=>window.removeEventListener('message',onMessage);
  },[navigate,setUser,setTheme]);
- return <iframe id="original-interface" title="Meu Espaço — Interface original" src="/meu-espaco-original.html" onLoad={event=>event.currentTarget.contentWindow.postMessage({type:'meu-espaco-theme',theme},location.origin)} style={{display:'block',width:'100%',height:'100dvh',border:0,margin:0,padding:0}}/>;
+ return <iframe id="original-interface" title="Nook — Interface original" src="/meu-espaco-original.html" onLoad={event=>event.currentTarget.contentWindow.postMessage({type:'meu-espaco-theme',theme},location.origin)} style={{display:'block',width:'100%',height:'100dvh',border:0,margin:0,padding:0}}/>;
 }
 function SettingsShell(){
  const navigate=useNavigate(),{theme}=useAuth();
  return <div className="settings-shell" data-theme={theme} style={{padding:'24px',maxWidth:'780px',margin:'auto'}}>
-   <button onClick={()=>navigate('/')} style={{padding:'10px 16px',marginBottom:16}}>← Voltar ao Meu Espaço</button>
+   <button onClick={()=>navigate('/')} style={{padding:'10px 16px',marginBottom:16}}>← Voltar ao Nook</button>
    <Profile/>
  </div>;
 }

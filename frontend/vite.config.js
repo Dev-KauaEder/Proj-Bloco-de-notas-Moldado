@@ -56,6 +56,6 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
-    proxy: { '/api': { target: 'http://localhost:3000', changeOrigin: false } }
+    proxy: { '/api': { target: 'http://localhost:5002', changeOrigin: false } }
   }
 });

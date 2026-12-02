@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Meu Espaço Pessoal",
-  "short_name": "Meu Espaço",
+  "name": "Nook",
+  "short_name": "Nook",
   "description": "Diário, notas e planos em um só lugar",
   "start_url": "/",
   "scope": "/",

@@ -136,47 +136,106 @@
 }
 
 @keyframes splash-card-in {
-  from { opacity: 0; transform: translateY(18px) rotate(3deg); }
-  to { opacity: 1; transform: translateY(0) rotate(0); }
+  from {
+    opacity: 0;
+    transform: translateY(18px) rotate(3deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
 }
 
 @keyframes splash-notebook-in {
-  from { opacity: 0; transform: translateY(16px) rotate(-2deg) scale(.98); }
-  to { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(16px) rotate(-2deg) scale(.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0) scale(1);
+  }
 }
 
 @keyframes splash-detail-in {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes splash-steam-in {
-  from { opacity: 0; transform: translateY(7px); }
-  to { opacity: .8; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+
+  to {
+    opacity: .8;
+    transform: translateY(0);
+  }
 }
 
 @keyframes splash-steam {
-  0%, 100% { opacity: .55; transform: translateY(0); }
-  50% { opacity: .9; transform: translateY(-4px); }
+
+  0%,
+  100% {
+    opacity: .55;
+    transform: translateY(0);
+  }
+
+  50% {
+    opacity: .9;
+    transform: translateY(-4px);
+  }
 }
 
 @keyframes splash-copy-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes splash-progress {
-  from { transform: translateX(-8px); }
-  to { transform: translateX(30px); }
+  from {
+    transform: translateX(-8px);
+  }
+
+  to {
+    transform: translateX(30px);
+  }
 }
 
-@media (max-width: 380px), (max-height: 520px) {
-  .splash-content { gap: 7px; }
-  .splash-art { width: min(72vw, 46dvh); }
-  .splash-progress { margin-top: 6px; }
+@media (max-width: 380px),
+(max-height: 520px) {
+  .splash-content {
+    gap: 7px;
+  }
+
+  .splash-art {
+    width: min(72vw, 46dvh);
+  }
+
+  .splash-progress {
+    margin-top: 6px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .splash-screen,
   .splash-screen *,
   .splash-screen *::before,
@@ -199,5 +258,7 @@
     transform: none;
   }
 
-  .splash-progress span { transform: translateX(12px); }
+  .splash-progress span {
+    transform: translateX(12px);
+  }
 }

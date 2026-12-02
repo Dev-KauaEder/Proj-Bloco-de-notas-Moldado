@@ -1,8 +1,8 @@
-# Meu Espaço Pessoal
+# Nook
 
 **Diário, notas e planos em um só lugar.**
 
-O Meu Espaço Pessoal é uma aplicação multiplataforma de produtividade, organização e registro pessoal, desenvolvida para proporcionar um ambiente digital simples, acolhedor e intuitivo.
+Nook é uma aplicação multiplataforma de produtividade, organização e registro pessoal, desenvolvida para proporcionar um ambiente digital simples, acolhedor e intuitivo.
 
 A plataforma reúne ferramentas de anotações, diário digital, acompanhamento de humor e planejamento semanal, permitindo que o usuário organize suas ideias, registre experiências, acompanhe sua rotina e planeje suas atividades em um único ambiente.
 
@@ -12,4 +12,4 @@ Sua proposta como Progressive Web App (PWA) permite a instalação diretamente p
 
 Cada usuário possui sua própria conta e um ambiente individual de armazenamento, com acesso aos seus registros em diferentes dispositivos.
 
-Mais do que uma ferramenta de produtividade, o Meu Espaço Pessoal busca oferecer um espaço digital para organizar pensamentos, acompanhar momentos e construir uma rotina mais consciente.
+Mais do que uma ferramenta de produtividade, Nook busca oferecer um espaço digital para organizar pensamentos, acompanhar momentos e construir uma rotina mais consciente.

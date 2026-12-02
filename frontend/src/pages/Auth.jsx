@@ -25,7 +25,7 @@ function PasswordField({label,name,value,onChange,autoComplete}) {
 function Brand({mobile=false}) {
   return <div className={mobile?'auth-brand auth-mobile':'auth-brand'}>
     <span className="auth-brand-icon"><BookOpen size={18} aria-hidden="true"/></span>
-    <span><strong>Meu Espaço</strong>{!mobile&&<small>Diário, notas e planos em um só lugar</small>}</span>
+    <span><strong>Nook</strong>{!mobile&&<small>Diário, notas e planos em um só lugar</small>}</span>
   </div>;
 }
 
@@ -113,7 +113,7 @@ function AuthForm({mode,navigate,setUser}){
         <section className="auth-box" aria-labelledby="auth-title">
           {recovery&&step<3&&<ol className="auth-steps" aria-label="Etapas da recuperação">{['E-mail','Código','Nova senha'].map((label,index)=>
             <li key={label} className={index<=step?'active':''} aria-current={index===step?'step':undefined}><span>{index<step?<Check size={15}/>:index+1}</span>{label}</li>)}</ol>}
-          <p className="auth-eyebrow">MEU ESPAÇO PESSOAL</p>
+          <p className="auth-eyebrow">NOOK</p>
           <h2 id="auth-title">{heading}</h2>
           <p className="auth-description">{description}</p>
           {error&&<p className="auth-error" role="alert">{error}</p>}

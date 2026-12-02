@@ -38,7 +38,7 @@ export default function SplashScreen({ loading, exiting, onIntroComplete, onExit
       role="status"
       aria-live="polite"
       aria-busy={loading}
-      aria-label="Inicializando Meu Espaço Pessoal"
+      aria-label="Inicializando Nook"
       aria-hidden={exiting}
       onTransitionEnd={event => {
         if (event.target === event.currentTarget && event.propertyName === 'opacity') {
@@ -105,7 +105,7 @@ export default function SplashScreen({ loading, exiting, onIntroComplete, onExit
         </div>
 
         <div className="splash-copy">
-          <h1 className="splash-title">Meu Espaço Pessoal</h1>
+          <h1 className="splash-title">Nook</h1>
           <p
             className="splash-subtitle"
             onAnimationEnd={event => {
