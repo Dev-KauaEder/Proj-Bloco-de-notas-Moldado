@@ -25,7 +25,7 @@ function PasswordField({label,name,value,onChange,autoComplete}) {
 function Brand({mobile=false}) {
   return <div className={mobile?'auth-brand auth-mobile':'auth-brand'}>
     <span className="auth-brand-icon"><BookOpen size={18} aria-hidden="true"/></span>
-    <span><strong>Nook</strong>{!mobile&&<small>Diário, notas e planos em um só lugar</small>}</span>
+    <span><strong>Nook</strong></span>
   </div>;
 }
 
@@ -97,7 +97,7 @@ function AuthForm({mode,navigate,setUser}){
   }
 
   const heading=recovery?['Recuperar acesso','Verifique seu e-mail','Crie uma nova senha','Senha redefinida!'][step]:mode==='register'?'Crie seu espaço':'Entre no seu espaço';
-  const description=recovery?['Informe o e-mail cadastrado na sua conta.','Digite os seis dígitos enviados ao seu e-mail.','A autorização expira junto com o código original.','Entre novamente com sua nova senha.'][step]:mode==='register'?'Preencha os dados para começar.':'Use seu e-mail ou nome de usuário.';
+  const description=recovery?['Informe o e-mail cadastrado na sua conta.','Digite os seis dígitos enviados ao seu e-mail.','A autorização expira junto com o código original.','Entre novamente com sua nova senha.'][step]:mode==='register'?'Preencha os dados para começar.':'';
   const action=recovery?['Enviar código','Verificar código','Redefinir senha'][step]:mode==='register'?'Criar conta':'Entrar';
 
   return <div className="mep-auth">
@@ -106,16 +106,15 @@ function AuthForm({mode,navigate,setUser}){
     <div className="auth-layout">
       <aside className="auth-left">
         <Brand/>
-        <div className="auth-hero"><h1>Um lugar para guardar suas ideias e organizar sua rotina.</h1><p>Suas anotações, registros do dia e planos semanais ficam protegidos em sua conta.</p></div>
+        <div className="auth-hero"><h1>Um lugar para guardar suas ideias e organizar sua rotina.</h1><p>Suas anotações, registros do dia e planos semanais.</p></div>
       </aside>
       <main className="auth-right">
         <Brand mobile/>
         <section className="auth-box" aria-labelledby="auth-title">
           {recovery&&step<3&&<ol className="auth-steps" aria-label="Etapas da recuperação">{['E-mail','Código','Nova senha'].map((label,index)=>
             <li key={label} className={index<=step?'active':''} aria-current={index===step?'step':undefined}><span>{index<step?<Check size={15}/>:index+1}</span>{label}</li>)}</ol>}
-          <p className="auth-eyebrow">NOOK</p>
-          <h2 id="auth-title">{heading}</h2>
-          <p className="auth-description">{description}</p>
+          <h2 id="auth-title" className={description?'':'auth-title-only'}>{heading}</h2>
+          {description&&<p className="auth-description">{description}</p>}
           {error&&<p className="auth-error" role="alert">{error}</p>}
           {message&&<p className="auth-message" role="status">{message}</p>}
           {recovery&&step===3?<Link className="auth-submit" to="/login">Voltar ao login <ArrowRight size={16}/></Link>

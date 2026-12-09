@@ -24,6 +24,32 @@ router.patch('/me', asyncRoute(async (req, res) => {
   res.json({ data: rows[0] });
 }));
 
+// Orientações são privadas da conta autenticada; não aceitamos user_id do cliente.
+const guidanceKeys = z.enum(['notes','diary','planner','favorite','pin','focus','quick_wins','chart','silence']);
+const guidanceDefault = { enabled: true, completed: [] };
+router.get('/me/guidance', asyncRoute(async (req, res) => {
+  const { rows } = await query('SELECT enabled,completed FROM user_guidance WHERE user_id=$1', [req.userId]);
+  res.set('Cache-Control', 'no-store').json({ data: rows[0] || guidanceDefault });
+}));
+router.patch('/me/guidance', asyncRoute(async (req, res) => {
+  const { enabled } = parse(z.object({ enabled: z.boolean() }).strict(), req.body);
+  const { rows } = await query(`INSERT INTO user_guidance(user_id,enabled) VALUES($1,$2)
+    ON CONFLICT(user_id) DO UPDATE SET enabled=EXCLUDED.enabled RETURNING enabled,completed`, [req.userId,enabled]);
+  res.set('Cache-Control', 'no-store').json({ data: rows[0] });
+}));
+router.post('/me/guidance/complete', asyncRoute(async (req, res) => {
+  const { key } = parse(z.object({ key: guidanceKeys }).strict(), req.body);
+  await query('SELECT mark_nook_guidance($1,$2::text[])', [req.userId,[key]]);
+  const { rows } = await query('SELECT enabled,completed FROM user_guidance WHERE user_id=$1', [req.userId]);
+  res.set('Cache-Control', 'no-store').json({ data: rows[0] });
+}));
+router.post('/me/guidance/reset', asyncRoute(async (req, res) => {
+  parse(z.object({}).strict(), req.body);
+  const { rows } = await query(`INSERT INTO user_guidance(user_id,enabled,completed) VALUES($1,true,ARRAY[]::text[])
+    ON CONFLICT(user_id) DO UPDATE SET enabled=true,completed=ARRAY[]::text[] RETURNING enabled,completed`, [req.userId]);
+  res.set('Cache-Control', 'no-store').json({ data: rows[0] });
+}));
+
 // Etapa 1: usuário autenticado comprova e-mail e senha atual e recebe o código.
 router.post('/me/password-code', asyncRoute(async (req, res) => {
   const v = parse(z.object({ email, current_password: z.string().min(1) }).strict(), req.body);

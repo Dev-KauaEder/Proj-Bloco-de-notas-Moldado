@@ -10,6 +10,4 @@ Com uma identidade visual cartunesca minimalista, a aplicação oferece temas cl
 
 Sua proposta como Progressive Web App (PWA) permite a instalação diretamente pelo navegador, proporcionando uma experiência semelhante à de um aplicativo convencional, sem depender de lojas de aplicativos.
 
-Cada usuário possui sua própria conta e um ambiente individual de armazenamento, com acesso aos seus registros em diferentes dispositivos.
-
 Mais do que uma ferramenta de produtividade, Nook busca oferecer um espaço digital para organizar pensamentos, acompanhar momentos e construir uma rotina mais consciente.

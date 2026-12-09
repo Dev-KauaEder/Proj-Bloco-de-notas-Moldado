@@ -4,8 +4,8 @@
 .connection-notice{position:fixed;z-index:1000;top:env(safe-area-inset-top,0px);left:50%;display:flex;align-items:center;justify-content:center;gap:12px;width:min(100% - 24px,720px);padding:10px 14px;transform:translateX(-50%);border:2px solid #344d70;border-radius:0 0 12px 12px;background:#dfe7f4;box-shadow:3px 3px 0 #344d70;color:#253249;font-size:.84rem;font-weight:600}
 .connection-notice button{min-height:44px;flex-shrink:0;padding:8px 13px;border:2px solid #344d70;border-radius:8px;background:#4c678a;color:#fff;font:inherit;font-weight:700}
 .connection-notice button:disabled{opacity:.65}
-.connection-notice[data-theme=dark]{border-color:#141E2B;background:#344354;box-shadow:3px 3px 0 #151F2C;color:#DCE3EB}
-.connection-notice[data-theme=dark] button{border-color:#141E2B;background:#E67755;color:#222D3B}
+.connection-notice[data-theme=dark]{border-color:#4C566A;background:#3B4252;box-shadow:3px 3px 0 #232933;color:#ECEFF4}
+.connection-notice[data-theme=dark] button{border-color:#4C566A;background:#88C0D0;color:#2E3440}
 .offline-screen{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));background:#cbd7e7;color:#253249}
 .offline-card{width:min(100%,430px);padding:32px;border:2px solid #425f86;border-radius:18px;background:#f4f6fb;box-shadow:5px 5px 0 #425f86;text-align:center}
 .offline-card h1{margin:.35rem 0 .75rem}

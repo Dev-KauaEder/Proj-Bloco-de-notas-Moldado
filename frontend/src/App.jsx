@@ -27,10 +27,10 @@ function OriginalShell(){
 }
 function SettingsShell(){
  const navigate=useNavigate(),{theme}=useAuth();
- return <div className="settings-shell" data-theme={theme} style={{padding:'24px',maxWidth:'780px',margin:'auto'}}>
+ return <div className="settings-page" data-theme={theme}><div className="settings-shell" data-theme={theme} style={{padding:'24px',maxWidth:'780px',margin:'auto'}}>
    <button onClick={()=>navigate('/')} style={{padding:'10px 16px',marginBottom:16}}>← Voltar ao Nook</button>
    <Profile/>
- </div>;
+ </div></div>;
 }
 
 function StartupIssue({ onRetry, checking, error }) {
@@ -145,7 +145,7 @@ export default function App(){
    };
  },[verifySession]);
  useEffect(()=>{
-   document.querySelector('meta[name="theme-color"]').content=theme==='dark'?'#222D3B':'#cbd7e7';
+   document.querySelector('meta[name="theme-color"]').content=theme==='dark'?'#2E3440':'#cbd7e7';
  },[theme]);
  useEffect(()=>{
    if(startupRequestStarted.current)return;

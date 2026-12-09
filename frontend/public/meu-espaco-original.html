@@ -41,30 +41,31 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --texto: #DCE3EB;
-  --background: #222D3B;
+  --texto: #ECEFF4;
+  --background: #2E3440;
   --bg-gradient: none;
-  --primario: #A7B5C5;
-  --secundario: #E67755;
-  --acento: #91A891;
-  --planner: var(--primario);
-  --modulo-cor: var(--secundario);
+  --primario: #81A1C1;
+  --secundario: #88C0D0;
+  --acento: #A3BE8C;
+  --planner: #88C0D0;
+  --modulo-cor: #88C0D0;
+  --mood-intense: #D08770;
 
-  --surface: #344354;
-  --surface-alt: #415267;
-  --surface-hover: #4B5C70;
-  --texto-suave: #A7B5C5;
-  --borda: #141E2B;
-  --danger: #D48276;
+  --surface: #3B4252;
+  --surface-alt: #434C5E;
+  --surface-hover: #4C566A;
+  --texto-suave: #D8DEE9;
+  --borda: #4C566A;
+  --danger: #E5A0A8;
   --danger-soft: color-mix(in srgb, var(--danger) 16%, var(--surface));
-  --accent-text: #F39A7D;
-  --shadow-sm: 3px 3px 0 #151F2C;
-  --shadow-md: 5px 5px 0 #151F2C;
+  --accent-text: #88C0D0;
+  --shadow-sm: 3px 3px 0 #232933;
+  --shadow-md: 5px 5px 0 #232933;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --transition-fast: 150ms ease;
-  --on-primary: #222D3B;
+  --on-primary: #2E3440;
 }
 
 [data-modulo="overview"] { --modulo-cor: var(--secundario); }
@@ -534,7 +535,7 @@ button, select { cursor: pointer; }
   filter: none;
   box-shadow:
     3px 3px 0 -1px var(--background),
-    3px 3px 0 0 #151F2C;
+    3px 3px 0 0 #232933;
 }
 
 :root[data-theme="dark"] .primary-button::before,
@@ -551,18 +552,18 @@ button, select { cursor: pointer; }
 }
 
 :root[data-theme="dark"] .primary-button {
-  border-color: #141E2B;
-  background: #E67755;
-  color: #222D3B;
+  border-color: #4C566A;
+  background: #88C0D0;
+  color: #2E3440;
 }
 
 :root[data-theme="dark"] .primary-button:hover {
-  background: #D96B4B;
+  background: #8FBCBB;
 }
 
 :root[data-theme="dark"] .seg-btn[aria-pressed="true"] {
-  background: #E67755;
-  color: #222D3B;
+  background: #88C0D0;
+  color: #2E3440;
 }
 
 :root[data-theme="dark"] .eyebrow,
@@ -588,7 +589,7 @@ button, select { cursor: pointer; }
   background-color: var(--surface-hover);
   box-shadow:
     1.5px 1.5px 0 -1px var(--background),
-    1.5px 1.5px 0 0 #151F2C;
+    1.5px 1.5px 0 0 #232933;
 }
 
 .seg-btn:focus-visible,
@@ -818,15 +819,15 @@ body.focus-mode .focus-exit-fab { display: inline-flex; align-items: center; }
 .connection-banner button:focus-visible { outline: 3px solid #E67755; outline-offset: 3px; }
 .connection-banner button:disabled { opacity: .65; }
 :root[data-theme="dark"] .connection-banner {
-  border-color: #141E2B;
-  background: #344354;
-  box-shadow: 3px 3px 0 #151F2C;
-  color: #DCE3EB;
+  border-color: #4C566A;
+  background: #3B4252;
+  box-shadow: 3px 3px 0 #232933;
+  color: #ECEFF4;
 }
 :root[data-theme="dark"] .connection-banner button {
-  border-color: #141E2B;
-  background: #E67755;
-  color: #222D3B;
+  border-color: #4C566A;
+  background: #88C0D0;
+  color: #2E3440;
 }
 .is-offline .primary-button,
 .is-offline [data-toggle-pin],
@@ -846,6 +847,49 @@ body.focus-mode .focus-exit-fab { display: inline-flex; align-items: center; }
 .week-select .text-button { min-width:36px; }
 .week-select__period { font-size:12px; color:var(--texto-suave); font-weight:700; }
 .topbar__account { display:flex;gap:6px;align-items:center; }
+
+/* Estados adaptativos: estrutura compacta, sem animação própria. */
+:root[data-theme="dark"][data-modulo] { --modulo-cor: #88C0D0; }
+:root[data-theme="dark"] .connection-banner button:focus-visible { outline-color:#88C0D0; }
+:root[data-theme="dark"] .seg-btn[aria-pressed="true"]:hover { background:#8FBCBB; color:#2E3440; }
+:root[data-theme="dark"] .card { border-top-color: var(--borda); }
+:root[data-theme="dark"] .calm-chart-card,
+:root[data-theme="dark"] .planner-quick-form { border-top-color: var(--borda); }
+:root[data-theme="dark"] .urgency--Alta { background: color-mix(in srgb,#D08770 18%,var(--surface)); border-color:#D08770; }
+:root[data-theme="dark"] .urgency--Média { background: color-mix(in srgb,#EBCB8B 12%,var(--surface)); border-color:#EBCB8B; }
+:root[data-theme="dark"] .urgency--Baixa { background: color-mix(in srgb,#A3BE8C 12%,var(--surface)); border-color:#A3BE8C; }
+:root[data-theme="dark"] .input-text,
+:root[data-theme="dark"] .textarea-box,
+:root[data-theme="dark"] .editorial-select { border-color:#8997AB; }
+:root[data-theme="dark"] .input-text::placeholder,
+:root[data-theme="dark"] .textarea-box::placeholder { color:#D8DEE9; opacity:1; }
+.adaptive-state { display:flex; align-items:flex-start; gap:12px; min-width:0; width:100%; }
+.adaptive-icon { display:grid; place-items:center; flex:0 0 42px; width:42px; height:42px; border-radius:9px; border:1px solid var(--borda); background:var(--surface-alt); color:var(--texto-suave); }
+.adaptive-icon svg { width:23px; height:23px; }
+.adaptive-copy { flex:1 1 auto; min-width:0; overflow-wrap:anywhere; }
+.adaptive-copy strong { font-size:14px; font-weight:700; display:block; color:var(--texto); }
+.adaptive-copy p { font-size:13px; line-height:1.55; margin:4px 0 0; color:var(--texto-suave); }
+.adaptive-action, .guidance-dismiss { background:none; border:0; font:inherit; color:var(--texto); cursor:pointer; }
+.adaptive-action { display:inline-flex; gap:6px; align-items:center; font-size:13px; font-weight:700; text-decoration:underline; text-underline-offset:3px; min-height:36px; padding:4px 0; }
+:root[data-theme="dark"] .adaptive-action { color:#88C0D0; }
+.guidance-dismiss { flex:0 0 auto; display:grid; place-items:center; width:32px; height:32px; border-radius:7px; color:var(--texto-suave); }
+.guidance-dismiss:hover { background:var(--surface-hover); }
+.guidance-dismiss svg { width:17px; height:17px; }
+.adaptive-action:disabled,.guidance-dismiss:disabled { opacity:.6; cursor:not-allowed; }
+.guidance-slot:empty { display:none; }
+.guidance-slot:not(:empty) { margin:10px 0; }
+.guidance-inline { display:flex; align-items:flex-start; gap:8px; border:1px solid var(--borda); border-radius:var(--radius-sm); padding:8px 10px; background:var(--surface-alt); color:var(--texto-suave); font-size:12px; line-height:1.5; }
+.guidance-inline > svg { width:16px; height:16px; flex-shrink:0; margin-top:3px; }
+.guidance-inline span { flex:1; align-self:center; }
+.guidance-inline .guidance-dismiss { margin:-3px -4px -3px 0; }
+.timeline-stream[data-empty="true"] { padding-left:0; }
+.timeline-stream[data-empty="true"]::before { display:none; }
+.adaptive-panel { background:var(--surface); border:1px solid var(--borda); border-radius:var(--radius-lg); box-shadow:var(--shadow-sm); padding:18px; }
+.entry-item.adaptive-entry { display:block; }
+.calm-chart-wrap .adaptive-state { padding:7px 0; }
+body.focus-mode #guidance-silence { display:none; }
+@media(max-width:480px) { .adaptive-panel { padding:14px; } .adaptive-icon { width:38px;height:38px;flex-basis:38px; } .adaptive-state { gap:10px; } .adaptive-action,.guidance-dismiss { min-height:44px; } .guidance-dismiss { width:44px; } }
+
 </style>
 </head>
 <body>
@@ -914,12 +958,14 @@ body.focus-mode .focus-exit-fab { display: inline-flex; align-items: center; }
           </div>
         </div>
 
+        <div id="overview-data-status" class="guidance-slot" role="status"></div>
         <div class="brief-grid">
           <article class="card card--today">
             <div class="card__top">
               <h3 class="card__title">Captura Rápida (Notas)</h3>
               <span class="card__tag" id="today-date">Hoje</span>
             </div>
+            <div id="guidance-capture" class="guidance-slot"></div>
             <div class="field-row">
               <div>
                 <label class="field-label" for="quick-note-title">Título da anotação</label>
@@ -977,10 +1023,11 @@ body.focus-mode .focus-exit-fab { display: inline-flex; align-items: center; }
               <h3 class="card__title">Prioridades da Semana (Quick Wins)</h3>
               <div class="mini-btns">
                 <span class="card__tag">Urgência Alta × Menor Esforço</span>
-                <button class="text-button" type="button" data-nav="planner">Abrir Planner Completo →</button>
+                <button class="text-button" type="button" data-nav="planner" data-guidance-use="quick_wins">Abrir Planner Completo →</button>
               </div>
             </div>
-            <ul class="entry-list" id="overview-planner-list"></ul>
+            <div id="guidance-quick-wins" class="guidance-slot"></div>
+            <ul class="entry-list" id="overview-planner-list" aria-live="polite"></ul>
           </article>
 
           <article class="card card--pinned">
@@ -988,7 +1035,7 @@ body.focus-mode .focus-exit-fab { display: inline-flex; align-items: center; }
               <h3 class="card__title">Anotações Fixadas</h3>
               <span class="card__tag" id="pinned-count">0 itens</span>
             </div>
-            <ul class="entry-list" id="pinned-list"></ul>
+            <ul class="entry-list" id="pinned-list" aria-live="polite"></ul>
           </article>
 
           <article class="card card--recents">
@@ -996,7 +1043,7 @@ body.focus-mode .focus-exit-fab { display: inline-flex; align-items: center; }
               <h3 class="card__title">Atividade Recente</h3>
               <span class="card__tag" id="recents-count">0 itens</span>
             </div>
-            <ul class="entry-list" id="recents-list"></ul>
+            <ul class="entry-list" id="recents-list" aria-live="polite"></ul>
           </article>
         </div>
       </section>
@@ -1021,11 +1068,12 @@ body.focus-mode .focus-exit-fab { display: inline-flex; align-items: center; }
             <div class="calm-legend">
               <span><i class="legend-dot" style="background: var(--acento);"></i>Mais calmo / Muito bom</span>
               <span><i class="legend-dot" style="background: var(--primario);"></i>Normal</span>
-              <span><i class="legend-dot" style="background: var(--secundario);"></i>Intenso / Difícil</span>
+              <span><i class="legend-dot" style="background: var(--mood-intense,var(--secundario));"></i>Intenso / Difícil</span>
             </div>
           </div>
           <div class="calm-chart-wrap" id="calm-chart-wrap"></div>
-          <div class="calm-tooltip" id="calm-tooltip">Passe o cursor ou clique em um ponto do gráfico para abrir o registro daquele dia.</div>
+          <div class="calm-tooltip" id="calm-tooltip"></div>
+          <div id="guidance-chart" class="guidance-slot"></div>
         </div>
 
         <div class="week-select" id="week-select" hidden>
@@ -1078,7 +1126,8 @@ body.focus-mode .focus-exit-fab { display: inline-flex; align-items: center; }
         </div>
 
         <div class="timeline-filters" id="dynamic-filters" style="margin-bottom: 18px;"></div>
-        <div class="timeline-stream" id="timeline-stream"></div>
+        <div id="guidance-module" class="guidance-slot"></div>
+        <div class="timeline-stream" id="timeline-stream" aria-live="polite"></div>
       </section>
 
       <!-- FOLHA DE FOCO / EDITOR -->
@@ -1135,6 +1184,7 @@ body.focus-mode .focus-exit-fab { display: inline-flex; align-items: center; }
             </div>
           </div>
 
+          <div id="guidance-silence" class="guidance-slot"></div>
           <article class="editorial-paper">
             <div class="editorial-kicker" id="editorial-kicker">Bloco de Notas · Leitura focada</div>
             <input id="editorial-title" class="editorial-title-input" type="text" maxlength="180" placeholder="Título obrigatório...">
@@ -1253,7 +1303,11 @@ function populateCategorySelects() {
     '<option value="">Sem categoria</option>'
   ].join("");
 
-  document.querySelector("#quick-note-category").innerHTML = optionsHTML;
+  const quickCategory=document.querySelector("#quick-note-category");
+  const previous=quickCategory.value;
+  quickCategory.innerHTML=optionsHTML;
+  if(quickCategory.dataset.loaded && Array.from(quickCategory.options).some(o=>o.value===previous))quickCategory.value=previous;
+  if(dataStatus==='ready'||dataStatus==='stale')quickCategory.dataset.loaded='true';
   document.querySelector("#editorial-category").innerHTML = [
     ...state.categories.map(c => `<option value="${c.id}">Categoria: ${escapeHTML(c.name)}</option>`),
     '<option value="">Sem categoria</option>'
@@ -1294,7 +1348,7 @@ function applyChrome() {
 
   document.documentElement.dataset.theme = state.theme;
   document.documentElement.dataset.modulo = state.activeNav;
-  document.querySelector('meta[name="theme-color"]').content = state.theme === "light" ? "#cbd7e7" : "#222D3B";
+  document.querySelector('meta[name="theme-color"]').content = state.theme === "light" ? "#cbd7e7" : "#2E3440";
   
   const themeToggle = document.querySelector("#theme-toggle");
   const themeIcon = document.querySelector("#theme-toggle-icon");
@@ -1395,25 +1449,126 @@ function overviewCardItemMarkup(kind, item) {
     </li>`;
 }
 
-function renderOverview(animate = false) {
-  populateCategorySelects();
-  const pendingPlans = state.planner_items.filter(p => !p.is_done);
+// Componentes compartilhados de estados vazios e orientações de primeiro uso.
+const GUIDANCE_TEXT = {
+  notes: 'Crie uma anotação para guardar ideias e lembretes. Organize-as por categorias.',
+  diary: 'Registre seu dia e selecione seu humor para acompanhar suas experiências.',
+  planner: 'Defina o dia, a urgência e o esforço para organizar suas prioridades.',
+  favorite: 'Use a estrela para marcar anotações favoritas e encontrá-las pelo filtro.',
+  pin: 'Use Fixar para acessar suas notas importantes na Visão Geral.',
+  focus: 'Abra a Folha de Foco para escrever com mais espaço e menos distrações.',
+  quick_wins: 'As prioridades são ordenadas por urgência e menor esforço necessário.',
+  chart: 'O gráfico é construído pelos registros de humor. Abra um ponto para ver o dia.',
+  silence: 'Ative Silêncio Visual para ocultar controles e se concentrar na escrita.'
+};
+const STATE_ICONS = {
+  notes:'<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M10 8h6m-6 4h6"/>',
+  diary:'<path d="M12 5C9 3 5 3 3 5v14c3-2 6-2 9 1 3-3 6-3 9-1V5c-3-2-6-2-9 0Zm0 0v15"/>',
+  planner:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 14h2m4 0h2M8 17h2"/>',
+  pin:'<path d="m16 3 5 5-4 2-2 5-6-6 5-2zM9 15l-6 6M8 9l7 7"/>',
+  favorite:'<path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>',
+  search:'<circle cx="10" cy="10" r="6"/><path d="m14 14 6 6"/>',
+  filter:'<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',
+  error:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/>',
+  loading:'<path d="M12 3a9 9 0 1 1-9 9"/>',
+  history:'<path d="M3 12a9 9 0 1 1 3 7M3 5v7h7m2-5v5l3 2"/>',
+  chart:'<path d="M3 3v18h18M7 16l4-5 4 2 5-7"/>',
+  done:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
+  close:'<path d="m6 6 12 12M18 6 6 18"/>'
+};
+function stateIcon(key) { return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STATE_ICONS[key]}</svg>`; }
+let guidance = null;
+let guidanceRevision = 0;
+const guidancePending = new Set();
+function shouldGuide(key) { return Boolean(guidance?.enabled && !guidance.completed.includes(key)); }
+const GUIDANCE_NAMES={notes:'anotações',diary:'diário',planner:'planner',favorite:'favoritos',pin:'notas fixadas',focus:'Folha de Foco',quick_wins:'prioridades',chart:'curva de humor',silence:'Silêncio Visual'};
+function dismissButton(key) { return `<button type="button" class="guidance-dismiss" data-guidance-dismiss="${key}" aria-label="Dispensar orientação: ${GUIDANCE_NAMES[key]}" title="Não mostrar esta dica novamente">${stateIcon('close')}</button>`; }
+function adaptiveState(icon,title,{description='',action='',command='',tip='',firstAction=''}={}) {
+  const first = tip && shouldGuide(tip);
+  const message = first ? GUIDANCE_TEXT[tip] : description;
+  return `<div class="adaptive-state"><span class="adaptive-icon">${stateIcon(icon)}</span><div class="adaptive-copy"><strong>${escapeHTML(title)}</strong>${message?`<p>${escapeHTML(message)}</p>`:''}${action?`<button type="button" class="adaptive-action" data-state-action="${command}">${escapeHTML(first&&firstAction?firstAction:action)} <span aria-hidden="true">→</span></button>`:''}</div>${first?dismissButton(tip):''}</div>`;
+}
+function inlineGuidance(key) { return shouldGuide(key)?`<div class="guidance-inline">${stateIcon('info')}<span>${escapeHTML(GUIDANCE_TEXT[key])}</span>${dismissButton(key)}</div>`:''; }
+function updateGuidanceSlots() {
+  document.querySelector('#guidance-capture').innerHTML = inlineGuidance('focus');
+  document.querySelector('#guidance-quick-wins').innerHTML = dataStatus==='ready'&&loadedWeek===selectedWeek&&state.planner_items.some(p=>!p.is_done)?inlineGuidance('quick_wins'):'';
+  document.querySelector('#guidance-silence').innerHTML = inlineGuidance('silence');
+}
+function redrawGuidance() {
+  updateGuidanceSlots();
+  if (state.isEditing) return; // não recriar o editor nem perder texto ainda não salvo
+  if (state.activeNav==='overview') renderOverview(); else renderModuleDrawer();
+}
+async function loadGuidance() {
+  const revision=guidanceRevision;
+  try { const result = await api('/users/me/guidance', {quiet:true}); if(revision===guidanceRevision || !guidance)guidance=result.data;
+    else guidance={enabled:result.data.enabled,completed:[...new Set([...guidance.completed,...result.data.completed])]}; }
+  catch { if(revision===guidanceRevision)guidance=null; } // nunca presumir que uma conta antiga é nova
+}
+async function completeGuidance(key) {
+  if (!guidance || guidance.completed.includes(key) || guidancePending.has(key)) return;
+  guidancePending.add(key);
+  try {
+    const result=await api('/users/me/guidance/complete',{method:'POST',body:{key},quiet:true});
+    // Unir confirmações concorrentes; reset é feito em outra tela, com novo carregamento.
+    guidanceRevision++;
+    guidance={enabled:result.data.enabled,completed:[...new Set([...(guidance?.completed||[]),...result.data.completed])]};
+    redrawGuidance();
+  } catch { showToast('Não foi possível salvar a orientação. Tente novamente.'); }
+  finally { guidancePending.delete(key); }
+}
+let dataStatus='loading', loadedWeek=null;
+function unavailableState() {
+  if(dataStatus==='loading') return adaptiveState('loading','Carregando registros');
+  if(dataStatus==='error'||dataStatus==='stale') return adaptiveState('error','Não foi possível carregar os registros',{description:'Confira a conexão e tente novamente.',action:'Tentar novamente',command:'retry'});
+  return '';
+}
+const asList = html => `<li class="entry-item adaptive-entry">${html}</li>`;
+function moduleEmpty(mod, query) {
+  const unavailable=unavailableState(); if(unavailable)return unavailable;
+  if(mod==='notas') {
+    if(query)return adaptiveState('search','Nenhuma anotação encontrada',{description:'Tente outras palavras ou limpe a pesquisa.',action:'Limpar pesquisa',command:'clear-search'});
+    if(state.favOnly)return adaptiveState('favorite','Nenhuma anotação favorita',{tip:'favorite',action:'Ver todas as notas',command:'clear-filters'});
+    if(state.categoryFilter!=='all')return adaptiveState('filter','Nenhuma anotação nesta categoria',{action:'Limpar filtros',command:'clear-filters'});
+    return adaptiveState('notes','Nenhuma anotação ainda',{tip:'notes',action:'Criar anotação',firstAction:'Criar primeira anotação',command:'create'});
+  }
+  if(mod==='diario') {
+    if(query)return adaptiveState('search','Nenhum registro encontrado',{description:'Tente outras palavras ou limpe a pesquisa.',action:'Limpar pesquisa',command:'clear-search'});
+    if(state.moodFilter!=='all')return adaptiveState('filter','Nenhum registro corresponde ao filtro',{action:'Limpar filtros',command:'clear-filters'});
+    if(state.diary_entries.length)return adaptiveState('diary','Nenhum registro neste mês',{action:'Ver todos os meses',command:'clear-month'});
+    return adaptiveState('diary','Nenhum registro no diário',{tip:'diary',action:'Registrar dia',firstAction:'Registrar primeiro dia',command:'create'});
+  }
+  if(query)return adaptiveState('search','Nenhum plano encontrado',{description:'Tente outras palavras ou limpe a pesquisa.',action:'Limpar pesquisa',command:'clear-search'});
+  if(state.urgencyFilter!=='all')return adaptiveState('filter','Nenhum plano corresponde ao filtro',{action:'Limpar filtros',command:'clear-filters'});
+  if(state.pendingOnly && state.planner_items.length && state.planner_items.every(p=>p.is_done))return adaptiveState('done','Todos os planos da semana foram concluídos',{action:'Ver planos concluídos',command:'clear-filters'});
+  return adaptiveState('planner','Nenhum plano nesta semana',{tip:'planner',action:'Criar plano',firstAction:'Criar primeiro plano',command:'create'});
+}
 
-  document.querySelector("#stat-notes-total").textContent = state.notes.length;
-  document.querySelector("#stat-diary-total").textContent = state.diary_entries.length;
-  document.querySelector("#stat-planner-total").textContent = pendingPlans.length;
+function renderOverview(animate = false) {
+  updateGuidanceSlots();
+  populateCategorySelects();
+  const unavailable=unavailableState();
+  const showRecords=dataStatus==='ready'||dataStatus==='stale';
+  document.querySelector("#overview-data-status").innerHTML=dataStatus==='stale'?`<div class="adaptive-panel">${unavailableState()}<p class="muted">Exibindo a última consulta disponível.</p></div>`:"";
+  const weekPlans = loadedWeek===selectedWeek ? state.planner_items : [];
+  const pendingPlans = weekPlans.filter(p => !p.is_done);
+
+  document.querySelector("#stat-notes-total").textContent = unavailable ? "—" : state.notes.length;
+  document.querySelector("#stat-diary-total").textContent = unavailable ? "—" : state.diary_entries.length;
+  document.querySelector("#stat-planner-total").textContent = unavailable ? "—" : pendingPlans.length;
   document.querySelector("#today-date").textContent = formatDisplayDate(todayISO());
 
   const topPlans = sortPlannerItems(pendingPlans).slice(0, 3);
-  document.querySelector("#overview-planner-list").innerHTML = topPlans.length
+  document.querySelector("#overview-planner-list").innerHTML = showRecords && topPlans.length
     ? topPlans.map(p => overviewCardItemMarkup("planner", p)).join("")
-    : '<li class="entry-item"><p class="entry-item__excerpt">Nenhum plano pendente na semana.</p></li>';
+    : asList(unavailable || (weekPlans.length ? adaptiveState('done','Todos os planos da semana foram concluídos',{tip:'quick_wins',action:'Abrir Planner',command:'planner'}) : adaptiveState('planner','Nenhum plano nesta semana',{tip:'quick_wins',action:'Abrir Planner',command:'planner'})));
 
   const pinned = state.notes.filter(n => n.is_pinned);
-  document.querySelector("#pinned-count").textContent = `${pinned.length} ${pinned.length === 1 ? "item" : "itens"}`;
-  document.querySelector("#pinned-list").innerHTML = pinned.length
+  document.querySelector("#pinned-count").textContent = unavailable ? "—" : `${pinned.length} ${pinned.length === 1 ? "item" : "itens"}`;
+  document.querySelector("#pinned-list").innerHTML = showRecords && pinned.length
     ? pinned.map(n => overviewCardItemMarkup("notas", n)).join("")
-    : '<li class="entry-item"><p class="entry-item__excerpt">Nenhuma anotação fixada no topo.</p></li>';
+    : asList(unavailable || adaptiveState('pin','Nenhuma anotação fixada',{tip:'pin',action:'Explorar notas',command:'notes'}));
 
   const recentUnified = [
     ...state.notes.map(n => ({ kind: "notas", item: n })),
@@ -1423,10 +1578,10 @@ function renderOverview(animate = false) {
     .sort((a, b) => new Date(b.item.updated_at) - new Date(a.item.updated_at))
     .slice(0, 4);
 
-  document.querySelector("#recents-count").textContent = `${recentUnified.length} ${recentUnified.length === 1 ? "item" : "itens"}`;
-  document.querySelector("#recents-list").innerHTML = recentUnified.length
+  document.querySelector("#recents-count").textContent = unavailable ? "—" : `${recentUnified.length} ${recentUnified.length === 1 ? "item" : "itens"}`;
+  document.querySelector("#recents-list").innerHTML = showRecords && recentUnified.length
     ? recentUnified.map(entry => overviewCardItemMarkup(entry.kind, entry.item)).join("")
-    : '<li class="entry-item"><p class="entry-item__excerpt">Nenhuma atividade recente.</p></li>';
+    : asList(unavailable || adaptiveState('history','Nenhuma atividade recente',{description:shouldGuide('notes')||shouldGuide('diary')||shouldGuide('planner')?'Seus últimos registros aparecerão aqui.':''}));
 
   if (animate) {
     applyStaggerAnimation(document.querySelector("#view-overview"), ".brief-header, .brief-grid .card", 55, 320);
@@ -1437,6 +1592,9 @@ function renderCalmChart(diaryEntries) {
   const wrap = document.querySelector("#calm-chart-wrap");
   const summaryEl = document.querySelector("#calm-chart-summary");
 
+  document.querySelector("#calm-tooltip").textContent="";
+  document.querySelector("#guidance-chart").innerHTML="";
+  if(dataStatus!=='ready'&&dataStatus!=='stale') { summaryEl.textContent=""; wrap.innerHTML=unavailableState(); return; }
   let items = [...diaryEntries];
   if (state.monthFilter) {
     items = items.filter(e => (e.entry_date || "").startsWith(state.monthFilter));
@@ -1444,11 +1602,12 @@ function renderCalmChart(diaryEntries) {
   items.sort((a, b) => (a.entry_date || "").localeCompare(b.entry_date || ""));
 
   if (!items.length) {
-    summaryEl.textContent = "Sem registros no período selecionado para gerar a curva.";
-    wrap.innerHTML = '<p class="muted" style="padding: 16px 0;">Adicione registros no Diário para visualizar sua curva de serenidade ao longo do mês.</p>';
+    summaryEl.textContent = "";
+    wrap.innerHTML = unavailableState() || adaptiveState("chart","Sem dados para o gráfico neste período",{tip:"chart",action:diaryEntries.length?"Ver todos os meses":"Registrar dia",command:diaryEntries.length?"clear-month":"create"});
     return;
   }
 
+  document.querySelector("#guidance-chart").innerHTML=inlineGuidance("chart");
   const avg = items.reduce((acc, item) => acc + (MOOD_SCORE[item.mood] || 3), 0) / items.length;
   let trendText = "Estável e equilibrado";
   if (avg >= 4.2) trendText = "Predominantemente sereno e positivo";
@@ -1499,10 +1658,10 @@ function renderCalmChart(diaryEntries) {
 
   const dots = coords.map(p => {
     const score = MOOD_SCORE[p.item.mood] || 3;
-    const dotColor = score >= 4 ? "var(--acento)" : score === 3 ? "var(--primario)" : "var(--secundario)";
+    const dotColor = score >= 4 ? "var(--acento)" : score === 3 ? "var(--primario)" : "var(--mood-intense,var(--secundario))";
     const info = `${formatDisplayDate(p.item.entry_date)} · ${p.item.mood || "Sem humor"} — "${p.item.title}" (clique para editar)`;
     return `
-      <g class="calm-point" data-entry-id="${p.item.id}" data-point-info="${escapeHTML(info)}" style="cursor:pointer;">
+      <g class="calm-point" data-entry-id="${p.item.id}" data-point-info="${escapeHTML(info)}" tabindex="0" role="button" aria-label="${escapeHTML(info)}" style="cursor:pointer;">
         <circle cx="${p.x}" cy="${p.y}" r="14" fill="transparent" />
         <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${dotColor}" stroke="var(--surface)" stroke-width="2" />
         <text x="${p.x}" y="${height - 8}" text-anchor="middle" font-size="10" fill="var(--texto-suave)" font-weight="700">${formatShortDay(p.item.entry_date)}</text>
@@ -1510,7 +1669,7 @@ function renderCalmChart(diaryEntries) {
   }).join("");
 
   wrap.innerHTML = `
-    <svg class="calm-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Gráfico mensal de humor e serenidade">
+    <svg class="calm-svg" viewBox="0 0 ${width} ${height}" role="group" aria-label="Gráfico mensal de humor e serenidade">
       <defs>
         <linearGradient id="calmAreaGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="var(--acento)" stop-opacity="0.24" />
@@ -1527,9 +1686,9 @@ function renderCalmChart(diaryEntries) {
     node.addEventListener("mouseenter", () => {
       document.querySelector("#calm-tooltip").textContent = node.dataset.pointInfo;
     });
-    node.addEventListener("click", () => {
-      openEditorial("diario", Number(node.dataset.entryId), true);
-    });
+    const openPoint=()=>{openEditorial("diario",Number(node.dataset.entryId),true);void completeGuidance("chart");};
+    node.addEventListener("click",openPoint);
+    node.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openPoint();}});
   });
 }
 
@@ -1550,14 +1709,14 @@ function renderModuleDrawer(animate = false) {
     diario: {
       eyebrow: "Gaveta · Diário de Bordo",
       title: "Meu Diário & Serenidade",
-      sub: "Acompanhe sua curva emocional no mês e clique em qualquer ponto para abrir o registro.",
+      sub: "Registros do diário e acompanhamento mensal de humor.",
       btn: "+ Registrar Dia",
       placeholder: "Pesquisar memórias e reflexões..."
     },
     planner: {
       eyebrow: "Gaveta · Planner Semanal",
       title: "Planos da Semana",
-      sub: "Organizados automaticamente por Urgência e menor Esforço necessário para concluir.",
+      sub: "Organize suas atividades da semana.",
       btn: "+ Plano Detalhado",
       placeholder: "Pesquisar planos da semana..."
     }
@@ -1608,6 +1767,15 @@ function renderModuleDrawer(animate = false) {
 
   const query = state.searchQuery.trim().toLowerCase();
   const stream = document.querySelector("#timeline-stream");
+  const moduleGuidance=document.querySelector('#guidance-module');
+  moduleGuidance.innerHTML='';
+  stream.dataset.empty='false';
+  if (dataStatus!=='ready'&&dataStatus!=='stale') { stream.dataset.empty='true'; stream.innerHTML=`<div class="adaptive-panel">${unavailableState()}</div>`; return; }
+  // Após restauração, dicas reaparecem mesmo com registros. Uma por vez evita excesso.
+  const keys = isNotes ? (state.notes.length?['notes','favorite','pin']:[]) : isDiary ? (state.diary_entries.length?['diary']:[]) : (state.planner_items.length?['planner']:[]);
+  const nextTip=keys.find(key=>shouldGuide(key)&&!(isNotes&&state.favOnly&&key==='favorite'));
+  if(dataStatus==='stale')moduleGuidance.innerHTML=`<div class="adaptive-panel">${unavailableState()}<p class="muted">Exibindo a última consulta disponível.</p></div>`;
+  else if(nextTip) moduleGuidance.innerHTML=inlineGuidance(nextTip);
 
   if (isNotes) {
     let items = [...state.notes];
@@ -1618,7 +1786,8 @@ function renderModuleDrawer(animate = false) {
     items.sort((a, b) => Number(Boolean(b.is_pinned)) - Number(Boolean(a.is_pinned)) || new Date(b.updated_at) - new Date(a.updated_at));
 
     if (!items.length) {
-      stream.innerHTML = `<article class="timeline-node"><p class="timeline-node__body">Nenhuma anotação encontrada com os filtros atuais.</p></article>`;
+      stream.dataset.empty="true";
+      stream.innerHTML = `<div class="adaptive-panel">${moduleEmpty(mod,query)}</div>`;
     } else {
       stream.innerHTML = items.map(note => `
         <article class="timeline-node">
@@ -1644,7 +1813,8 @@ function renderModuleDrawer(animate = false) {
     items.sort((a, b) => (b.entry_date || "").localeCompare(a.entry_date || ""));
 
     if (!items.length) {
-      stream.innerHTML = `<article class="timeline-node"><p class="timeline-node__body">Nenhum registro do diário encontrado neste período.</p></article>`;
+      stream.dataset.empty="true";
+      stream.innerHTML = `<div class="adaptive-panel">${moduleEmpty(mod,query)}</div>`;
     } else {
       stream.innerHTML = items.map(entry => `
         <article class="timeline-node">
@@ -1668,7 +1838,8 @@ function renderModuleDrawer(animate = false) {
     items = sortPlannerItems(items);
 
     if (!items.length) {
-      stream.innerHTML = `<article class="timeline-node"><p class="timeline-node__body">Nenhum plano encontrado com os filtros atuais.</p></article>`;
+      stream.dataset.empty="true";
+      stream.innerHTML = `<div class="adaptive-panel">${moduleEmpty(mod,query)}</div>`;
     } else {
       stream.innerHTML = items.map(plan => `
         <article class="timeline-node ${plan.is_done ? "is-done" : ""}">
@@ -1729,6 +1900,8 @@ function openEditorial(kind, id, animate = true) {
   document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("is-active"));
   const editorialView = document.querySelector("#view-editorial");
   editorialView.classList.add("is-active");
+  updateGuidanceSlots();
+  void completeGuidance("focus");
 
   const isNotes = kind === "notas";
   const isDiary = kind === "diario";
@@ -1785,11 +1958,12 @@ function refreshActiveScreen() {
 const ENDPOINT = { notas: '/notes', diario: '/diary', planner: '/planner' };
 let selectedWeek = weekMonday(new Date());
 let loadingData = false;
+let reloadPromise = null;
 let connectionCheck = null;
 let refreshAfterReconnect = false;
 let isOffline = !navigator.onLine;
 const connectionBanner = document.querySelector('#connection-banner');
-const onlineOnlyControls = '.primary-button,.danger-button,.mood-btn,[data-toggle-pin],[data-toggle-fav],[data-toggle-done],[data-delete-id],#open-today-editorial,#editorial-fav-btn,#editorial-pin-btn,#editorial-done-btn,#quick-note-title,#quick-note-category,#today-note,#diary-date,#diary-title,#mood-note,#qp-title,#qp-day,#qp-urgency,#qp-effort,#editorial-title,#editorial-body,#editorial-date,#editorial-mood,#editorial-day,#editorial-urgency,#editorial-effort,#editorial-category';
+const onlineOnlyControls = '.primary-button,.danger-button,.mood-btn,[data-toggle-pin],[data-toggle-fav],[data-toggle-done],[data-delete-id],#open-today-editorial,#editorial-fav-btn,#editorial-pin-btn,#editorial-done-btn,#quick-note-title,#quick-note-category,#today-note,#diary-date,#diary-title,#mood-note,#qp-title,#qp-day,#qp-urgency,#qp-effort,#editorial-title,#editorial-body,#editorial-date,#editorial-mood,#editorial-day,#editorial-urgency,#editorial-effort,#editorial-category,[data-guidance-dismiss],[data-state-action="create"]';
 function hasUnsavedForm() {
   if (state.isEditing) return true;
   const activeInputs = state.activeNav === 'overview'
@@ -1883,10 +2057,10 @@ async function api(path, options={}) {
         headers: options.body===undefined ? {} : {'Content-Type':'application/json'},
         body: options.body===undefined ? undefined : JSON.stringify(options.body)
       });
-      setConnectionStatus(response.status < 500);
+      if(!options.quiet) setConnectionStatus(response.status < 500);
       return response;
     } catch (error) {
-      setConnectionStatus(false);
+      if(!options.quiet)setConnectionStatus(false);
       throw error;
     }
   };
@@ -1900,11 +2074,12 @@ async function api(path, options={}) {
     }
     const refresh=await refreshingSession;
     if(refresh.ok) response=await request();
-    else { window.parent.postMessage({type:'meu-espaco-session-expired'},location.origin); throw new Error('Sua sessão expirou. Entre novamente.'); }
+    else if(refresh.status===401||refresh.status===403) { window.parent.postMessage({type:'meu-espaco-session-expired'},location.origin); throw new Error('Sua sessão expirou. Entre novamente.'); }
+    else throw new Error('Não foi possível verificar sua sessão. Tente novamente.');
   }
   if(response.status===204) return null;
   const payload=await response.json().catch(()=>({}));
-  if(!response.ok) throw new Error(payload.error?.message || `Erro HTTP ${response.status}`);
+  if(!response.ok) throw Object.assign(new Error(payload.error?.message || `Erro HTTP ${response.status}`),{status:response.status});
   return payload;
 }
 async function fetchAll(path) {
@@ -1918,28 +2093,38 @@ async function fetchAll(path) {
   }
   return data;
 }
+function renderDataStatus(){
+  if(state.isEditing)return;
+  if(state.activeNav==='overview')renderOverview();else renderModuleDrawer();
+}
 async function reloadAll() {
-  if(loadingData)return;
+  if(reloadPromise) return reloadPromise.then(()=>reloadAll());
+  const requestedWeek=selectedWeek;
   loadingData=true;
-  try{
-    const [categories, notes, diary, planner] = await Promise.all([
-      api('/categories'), fetchAll('/notes'), fetchAll('/diary'),
-      api(`/planner?week_start_date=${selectedWeek}`)
-    ]);
-    state.categories=categories.data || [];
-    state.notes=notes;
-    state.diary_entries=diary;
-    state.planner_items=planner.data || [];
-    refreshAfterReconnect=false;
-    renderWeekPeriod();
-    if(state.isEditing) {
-      const collection=getCollectionByKind(state.editingKind);
-      if(collection.some(x=>Number(x.id)===Number(state.activeEditorialId)))
-        openEditorial(state.editingKind,state.activeEditorialId,false);
-      else navigateTo(state.returnNav||state.editingKind,false);
-    } else refreshActiveScreen();
-  } catch(error) { showToast(error.message); console.error('Erro ao carregar dados:',error); }
-  finally {loadingData=false;}
+  if(loadedWeek!==requestedWeek||!loadedWeek){dataStatus='loading';renderDataStatus();}
+  reloadPromise=(async()=>{
+    try {
+      const [categories,notes,diary,planner]=await Promise.all([
+        api('/categories'),fetchAll('/notes'),fetchAll('/diary'),api(`/planner?week_start_date=${requestedWeek}`)
+      ]);
+      await loadGuidance();
+      if(requestedWeek!==selectedWeek)return;
+      const draft=state.isEditing&&state.activeEditorialId<0?getCollectionByKind(state.editingKind).find(x=>x.id===state.activeEditorialId):null;
+      state.categories=categories.data||[];state.notes=notes;state.diary_entries=diary;state.planner_items=planner.data||[];
+      if(draft)getCollectionByKind(state.editingKind).unshift(draft);
+      loadedWeek=requestedWeek;dataStatus='ready';refreshAfterReconnect=false;
+      renderWeekPeriod();
+      if(state.isEditing) {
+        // Não substituir texto em edição durante uma atualização de conexão.
+        updateGuidanceSlots();
+      } else { checkDiaryDateRule();renderDataStatus(); }
+    } catch(error) {
+      if(requestedWeek!==selectedWeek)return;
+      dataStatus=loadedWeek===requestedWeek?'stale':'error';
+      renderDataStatus();showToast(error.message);console.error('Erro ao carregar dados:',error);
+    } finally {loadingData=false;reloadPromise=null;}
+  })();
+  return reloadPromise;
 }
 async function persist(kind,method,id,body) {
   return api(ENDPOINT[kind]+(id===null?'':'/'+id),{method,body});
@@ -2004,8 +2189,23 @@ window.addEventListener('resize',()=>{
   }
 });
 document.addEventListener('click', event => {
+  const dismiss=event.target.closest('[data-guidance-dismiss]');
+  if(dismiss){void completeGuidance(dismiss.dataset.guidanceDismiss);return;}
+  const action=event.target.closest('[data-state-action]');
+  if(action){
+    switch(action.dataset.stateAction){
+      case 'retry': void reloadAll(); break;
+      case 'create': document.querySelector('#module-new-btn').click(); break;
+      case 'notes': navigateTo('notas'); break;
+      case 'planner': navigateTo('planner');if(action.closest('#overview-planner-list'))void completeGuidance('quick_wins');break;
+      case 'clear-search': state.searchQuery='';renderModuleDrawer();document.querySelector('#search-input').focus();break;
+      case 'clear-month': state.monthFilter='';renderModuleDrawer();break;
+      case 'clear-filters': state.categoryFilter='all';state.favOnly=false;state.moodFilter='all';state.urgencyFilter='all';state.pendingOnly=false;renderModuleDrawer();break;
+    }
+    return;
+  }
   const nav=event.target.closest('[data-nav]');
-  if(nav){ closeMobileMenu(true);navigateTo(nav.dataset.nav,true);reloadPendingData();return; }
+  if(nav){ closeMobileMenu(true);navigateTo(nav.dataset.nav,true);if(nav.dataset.guidanceUse)void completeGuidance(nav.dataset.guidanceUse);reloadPendingData();return; }
   const cat=event.target.closest('[data-cat-filter]');
   if(cat){state.categoryFilter=cat.dataset.catFilter;renderModuleDrawer(true);return;}
   const mood=event.target.closest('[data-mood-filter]');
@@ -2013,7 +2213,7 @@ document.addEventListener('click', event => {
   const urg=event.target.closest('[data-urgency-filter]');
   if(urg){state.urgencyFilter=urg.dataset.urgencyFilter;renderModuleDrawer(true);return;}
   const opener=event.target.closest('[data-open-id]');
-  if(opener){openEditorial(opener.dataset.openKind,Number(opener.dataset.openId),true);return;}
+  if(opener){openEditorial(opener.dataset.openKind,Number(opener.dataset.openId),true);if(opener.closest("#overview-planner-list"))void completeGuidance("quick_wins");return;}
   const pin=event.target.closest('[data-toggle-pin]');
   if(pin) return void attempt(async()=>{
     const n=state.notes.find(x=>x.id===Number(pin.dataset.togglePin)); if(!n)return;
@@ -2028,7 +2228,7 @@ document.addEventListener('click', event => {
   const done=event.target.closest('[data-toggle-done]');
   if(done) return void attempt(async()=>{
     const p=state.planner_items.find(x=>x.id===Number(done.dataset.toggleDone));if(!p)return;
-    await persist('planner','PATCH',p.id,{is_done:!p.is_done});await reloadAll();showToast('Status atualizado');
+    await persist('planner','PATCH',p.id,{is_done:!p.is_done});if(done.closest('#overview-planner-list'))await completeGuidance('quick_wins');await reloadAll();showToast('Status atualizado');
   });
   const del=event.target.closest('[data-delete-id]');
   if(del) return void attempt(async()=>{
@@ -2056,6 +2256,7 @@ document.querySelector('#next-week').addEventListener('click',()=>attempt(async(
 document.querySelector('#current-week').addEventListener('click',()=>attempt(async()=>{selectedWeek=weekMonday(new Date());await reloadAll();}));
 document.querySelector('#module-new-btn').addEventListener('click',()=>{
   const kind=state.activeNav;
+  if(dataStatus==='loading'||dataStatus==='error'){showToast('Aguarde o carregamento ou tente novamente.');return;}
   const draft=draftFor(kind);
   getCollectionByKind(kind).unshift(draft);
   openEditorial(kind,draft.id,true);
@@ -2118,18 +2319,18 @@ document.querySelector('#editorial-body').addEventListener('input',updateEditori
 document.querySelector('#editorial-fav-btn').addEventListener('click',()=>attempt(async()=>{
   const n=state.notes.find(x=>x.id===state.activeEditorialId);if(!n)return;
   // Drafts have not yet been saved in PostgreSQL.
-  if(n.id<0){n.is_favorite=!n.is_favorite;openEditorial('notas',n.id,false);return;}
-  await persist('notas','PATCH',n.id,{is_favorite:!n.is_favorite});await reloadAll();
+  if(n.id<0){n.is_favorite=!n.is_favorite;const btn=document.querySelector('#editorial-fav-btn');btn.setAttribute('aria-pressed',String(n.is_favorite));btn.textContent=n.is_favorite?'★ Favorita':'☆ Favoritar';return;}
+  await persist('notas','PATCH',n.id,{is_favorite:!n.is_favorite});n.is_favorite=!n.is_favorite;const btn=document.querySelector('#editorial-fav-btn');btn.setAttribute('aria-pressed',String(n.is_favorite));btn.textContent=n.is_favorite?'★ Favorita':'☆ Favoritar';await loadGuidance();updateGuidanceSlots();
 }));
 document.querySelector('#editorial-pin-btn').addEventListener('click',()=>attempt(async()=>{
   const n=state.notes.find(x=>x.id===state.activeEditorialId);if(!n)return;
-  if(n.id<0){n.is_pinned=!n.is_pinned;openEditorial('notas',n.id,false);return;}
-  await persist('notas','PATCH',n.id,{is_pinned:!n.is_pinned});await reloadAll();
+  if(n.id<0){n.is_pinned=!n.is_pinned;const btn=document.querySelector('#editorial-pin-btn');btn.setAttribute('aria-pressed',String(n.is_pinned));btn.textContent=n.is_pinned?'📌 Fixada':'📌 Fixar';return;}
+  await persist('notas','PATCH',n.id,{is_pinned:!n.is_pinned});n.is_pinned=!n.is_pinned;const btn=document.querySelector('#editorial-pin-btn');btn.setAttribute('aria-pressed',String(n.is_pinned));btn.textContent=n.is_pinned?'📌 Fixada':'📌 Fixar';await loadGuidance();updateGuidanceSlots();
 }));
 document.querySelector('#editorial-done-btn').addEventListener('click',()=>attempt(async()=>{
   const p=state.planner_items.find(x=>x.id===state.activeEditorialId);if(!p)return;
-  if(p.id<0){p.is_done=!p.is_done;openEditorial('planner',p.id,false);return;}
-  await persist('planner','PATCH',p.id,{is_done:!p.is_done});await reloadAll();
+  if(p.id<0){p.is_done=!p.is_done;const btn=document.querySelector('#editorial-done-btn');btn.setAttribute('aria-pressed',String(p.is_done));btn.textContent=p.is_done?'✓ Concluído':'Marcar concluído';return;}
+  await persist('planner','PATCH',p.id,{is_done:!p.is_done});p.is_done=!p.is_done;const btn=document.querySelector('#editorial-done-btn');btn.setAttribute('aria-pressed',String(p.is_done));btn.textContent=p.is_done?'✓ Concluído':'Marcar concluído';await loadGuidance();updateGuidanceSlots();
 }));
 document.querySelector('#save-editorial').addEventListener('click',()=>attempt(async()=>{
   const kind=state.editingKind;
@@ -2160,7 +2361,7 @@ document.querySelector('#delete-editorial').addEventListener('click',()=>attempt
   else{const items=getCollectionByKind(kind);const idx=items.findIndex(x=>x.id===id);if(idx>=0)items.splice(idx,1);}
   state.isEditing=false;navigateTo(state.returnNav||kind,true);await reloadAll();showToast('Registro excluído');
 }));
-document.querySelector('#focus-toggle').addEventListener('click',()=>document.body.classList.add('focus-mode'));
+document.querySelector('#focus-toggle').addEventListener('click',()=>{document.body.classList.add('focus-mode');void completeGuidance('silence');});
 document.querySelector('#exit-focus').addEventListener('click',()=>document.body.classList.remove('focus-mode'));
 // Atualiza a seleção de semana apenas no módulo Planner; o resto do layout é idêntico ao original.
 const oldRenderModuleDrawer=renderModuleDrawer;
@@ -2172,6 +2373,7 @@ renderModuleDrawer=function(animate=false){
 document.querySelector('#diary-date').value=todayISO();
 renderWeekPeriod();
 // Sem dados fictícios: carregamento real do Neon antes de preencher os cartões.
+renderOverview();
 reloadAll();
 </script>
 </body>

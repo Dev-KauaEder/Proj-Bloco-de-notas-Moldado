@@ -3,6 +3,7 @@ import { Save, LockKeyhole } from 'lucide-react';
 import { api } from '../api';
 import { PageHeading, Notice } from '../components/Common';
 import { useAuth } from '../App';
+import GuidanceSettings from '../components/GuidanceSettings';
 
 export default function Profile() {
   const {user,setUser} = useAuth();
@@ -79,5 +80,6 @@ export default function Profile() {
           </form>}
       </section>
     </div>
+    <GuidanceSettings/>
   </>;
 }
