@@ -1,0 +1,333 @@
+:root {
+  --nord-background: #2b3039;
+  --nord-surface: #363c47;
+  --nord-selected: #404752;
+  --nord-border: #484f5b;
+  --nord-accent: #83a6b2;
+  --nord-text: #eceff4;
+  --nord-muted: #bec5d0;
+  --nord-warm: #b99884;
+  --nord-green: #9eaf93;
+  --nord-mood: #c18f7c;
+  --nord-danger: #e1a9ae;
+  --nord-danger-surface: #503b40;
+  --nord-success: #b4cbbb;
+  --nord-success-surface: #35443d;
+  --nord-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+  --nord-shadow-raised: 0 6px 18px rgb(0 0 0 / 20%);
+}
+
+html body .app-shell[data-theme="dark"] {
+  --bg: var(--nord-background);
+  --surface: var(--nord-surface);
+  --text: var(--nord-text);
+  --muted: var(--nord-muted);
+  --border: var(--nord-border);
+  --soft: var(--nord-selected);
+  --accent: var(--nord-accent);
+}
+
+html body .app-shell[data-theme="dark"] .primary {
+  background: var(--nord-accent);
+  color: var(--nord-background);
+}
+
+html body .app-shell[data-theme="dark"] .primary:hover,
+html body .app-shell[data-theme="dark"] .secondary:hover {
+  background: var(--nord-selected);
+  color: var(--nord-text);
+}
+
+html body .settings-page[data-theme="dark"],
+html body .settings-shell[data-theme="dark"] {
+  background: var(--nord-background);
+  color: var(--nord-text);
+}
+
+html body .settings-shell[data-theme="dark"] {
+  --surface: var(--nord-surface);
+  --text: var(--nord-text);
+  --muted: var(--nord-muted);
+  --border: var(--nord-border);
+  --soft: var(--nord-selected);
+  --accent: var(--nord-accent);
+  color-scheme: dark;
+}
+
+html body .settings-shell[data-theme="dark"] .panel {
+  border-color: var(--nord-border);
+  box-shadow: var(--nord-shadow);
+}
+
+html body .settings-shell[data-theme="dark"] .primary,
+html
+  body
+  .settings-shell[data-theme="dark"]
+  .guidance-switch[aria-checked="true"]::before {
+  background: var(--nord-accent);
+  border-color: var(--nord-accent);
+  color: var(--nord-background);
+}
+
+html body .settings-shell[data-theme="dark"] .primary:hover,
+html body .settings-shell[data-theme="dark"] .secondary:hover,
+html body .settings-shell[data-theme="dark"] > button:hover {
+  background: var(--nord-selected);
+  color: var(--nord-text);
+}
+
+html body .settings-shell[data-theme="dark"] :focus-visible {
+  outline-color: var(--nord-accent);
+}
+
+html body .settings-shell[data-theme="dark"] .notice.error {
+  background: var(--nord-danger-surface);
+  color: var(--nord-danger);
+}
+
+html body .settings-shell[data-theme="dark"] .notice.success {
+  background: var(--nord-success-surface);
+  color: var(--nord-success);
+}
+
+html body .settings-shell[data-theme="dark"] .guidance-switch span {
+  background: var(--nord-text);
+}
+
+html
+  body
+  .settings-shell[data-theme="dark"]
+  .guidance-switch[aria-checked="true"]
+  span {
+  background: var(--nord-background);
+}
+
+html body .appearance-onboarding[data-theme="dark"] {
+  --surface: var(--nord-surface);
+  --text: var(--nord-text);
+  --muted: var(--nord-muted);
+  --border: var(--nord-border);
+  --soft: var(--nord-selected);
+  --accent: var(--nord-accent);
+  background: var(--nord-background);
+  color-scheme: dark;
+}
+
+html body .appearance-onboarding[data-theme="dark"] .primary {
+  background: var(--nord-accent);
+  color: var(--nord-background);
+}
+
+html body .mep-auth[data-theme="dark"] {
+  --auth-blue: var(--nord-accent);
+  color-scheme: dark;
+  color: var(--nord-text);
+  background: linear-gradient(165deg, #303640, var(--nord-background));
+}
+
+html body .mep-auth[data-theme="dark"] .auth-brand,
+html body .mep-auth[data-theme="dark"] .auth-hero h1,
+html body .mep-auth[data-theme="dark"] .auth-box h2,
+html body .mep-auth[data-theme="dark"] .auth-field label {
+  color: var(--nord-text);
+}
+
+html body .mep-auth[data-theme="dark"] .auth-hero p,
+html body .mep-auth[data-theme="dark"] .auth-description,
+html body .mep-auth[data-theme="dark"] .auth-hint,
+html body .mep-auth[data-theme="dark"] .auth-steps li {
+  color: var(--nord-muted);
+}
+
+html body .mep-auth[data-theme="dark"] .auth-brand-icon,
+html body .mep-auth[data-theme="dark"] .auth-field input,
+html body .mep-auth[data-theme="dark"] .auth-steps li span {
+  background: var(--nord-selected);
+  border-color: var(--nord-border);
+  color: var(--nord-text);
+}
+
+html body .mep-auth[data-theme="dark"] .auth-box {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--nord-selected) 84%, transparent),
+    color-mix(in srgb, var(--nord-surface) 92%, transparent)
+  );
+  border-color: var(--nord-border);
+  -webkit-backdrop-filter: blur(7px) saturate(115%);
+  backdrop-filter: blur(7px) saturate(115%);
+}
+
+@media (min-width: 901px) {
+  html body .mep-auth[data-theme="dark"] .auth-box {
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--nord-selected) 84%, transparent),
+      color-mix(in srgb, var(--nord-surface) 92%, transparent)
+    );
+  }
+}
+
+html body .mep-auth[data-theme="dark"] .auth-field input::placeholder {
+  color: var(--nord-muted);
+}
+
+html body .mep-auth[data-theme="dark"] .auth-submit {
+  color: var(--nord-background);
+}
+
+html body .mep-auth[data-theme="dark"] .auth-submit:hover {
+  background: var(--nord-selected);
+  color: var(--nord-text);
+}
+
+html body .mep-auth[data-theme="dark"] .auth-error {
+  background: var(--nord-danger-surface);
+  color: var(--nord-danger);
+}
+
+html body .mep-auth[data-theme="dark"] .auth-message {
+  background: var(--nord-success-surface);
+  color: var(--nord-success);
+}
+
+html body .mep-auth[data-theme="dark"] .auth-steps li.active span {
+  background: var(--nord-accent);
+  color: var(--nord-background);
+}
+
+html body .connection-notice[data-theme="dark"] {
+  border-color: var(--nord-border);
+  background: var(--nord-surface);
+  box-shadow: var(--nord-shadow);
+  color: var(--nord-text);
+}
+
+html body .connection-notice[data-theme="dark"] button {
+  border-color: var(--nord-border);
+  background: var(--nord-accent);
+  color: var(--nord-background);
+}
+
+html[data-theme="dark"] {
+  background: var(--nord-background);
+  color: var(--nord-text);
+}
+
+html[data-theme="dark"] .offline-screen {
+  background: var(--nord-background);
+  color: var(--nord-text);
+}
+
+html[data-theme="dark"] .offline-card {
+  background: var(--nord-surface);
+  border-color: var(--nord-border);
+  box-shadow: var(--nord-shadow-raised);
+}
+
+html[data-theme="dark"] .offline-card .primary {
+  border-color: var(--nord-border);
+  background: var(--nord-accent);
+  box-shadow: var(--nord-shadow);
+}
+
+html[data-theme="dark"] .offline-card .primary:focus-visible,
+html[data-theme="dark"] .connection-notice button:focus-visible {
+  outline-color: var(--nord-accent);
+}
+
+html[data-theme="dark"] .theme-preview-dark {
+  background: var(--nord-background);
+  border-color: var(--nord-border);
+}
+
+html[data-theme="dark"] .theme-preview-dark i,
+html[data-theme="dark"] .theme-preview-dark em {
+  background: var(--nord-surface);
+}
+
+html[data-theme="dark"] .theme-preview-dark b,
+html[data-theme="dark"] .theme-preview-system b:last-of-type {
+  background: var(--nord-accent);
+}
+
+html[data-theme="dark"] .theme-preview-system {
+  background: linear-gradient(90deg, #f4efe7 50%, var(--nord-background) 50%);
+}
+
+html[data-theme="dark"] {
+  --texto: var(--nord-text);
+  --background: var(--nord-background);
+  --primario: var(--nord-accent);
+  --secundario: var(--nord-warm);
+  --acento: var(--nord-green);
+  --planner: var(--nord-accent);
+  --modulo-cor: var(--nord-accent);
+  --mood-intense: var(--nord-mood);
+  --surface: var(--nord-surface);
+  --surface-alt: var(--nord-selected);
+  --surface-hover: var(--nord-selected);
+  --texto-suave: var(--nord-muted);
+  --borda: var(--nord-border);
+  --danger: var(--nord-danger);
+  --danger-soft: var(--nord-danger-surface);
+  --accent-text: var(--nord-accent);
+  --shadow-sm: var(--nord-shadow);
+  --shadow-md: var(--nord-shadow-raised);
+  --on-primary: var(--nord-background);
+}
+
+html[data-theme="dark"] .primary-button,
+html[data-theme="dark"] .seg-btn[aria-pressed="true"] {
+  border-color: var(--nord-border);
+  background: var(--nord-accent);
+  color: var(--nord-background);
+}
+
+html[data-theme="dark"] .connection-banner {
+  border-color: var(--nord-border);
+  background: var(--nord-surface);
+  box-shadow: var(--nord-shadow);
+  color: var(--nord-text);
+}
+
+html[data-theme="dark"] .connection-banner button {
+  border-color: var(--nord-border);
+  background: var(--nord-accent);
+  color: var(--nord-background);
+}
+
+html[data-theme="dark"] .connection-banner button:focus-visible {
+  outline-color: var(--nord-accent);
+}
+
+html[data-theme="dark"] .seg-btn[aria-pressed="true"]:hover {
+  background: var(--nord-selected);
+  color: var(--nord-text);
+}
+
+html[data-theme="dark"] .urgency--Alta {
+  background: color-mix(in srgb, var(--nord-warm) 18%, var(--nord-surface));
+  border-color: var(--nord-warm);
+}
+
+html[data-theme="dark"] .urgency--Baixa {
+  background: color-mix(in srgb, var(--nord-green) 12%, var(--nord-surface));
+  border-color: var(--nord-green);
+}
+
+html[data-theme="dark"] .input-text,
+html[data-theme="dark"] .textarea-box,
+html[data-theme="dark"] .editorial-select {
+  border-color: var(--nord-border);
+}
+
+html[data-theme="dark"] .input-text::placeholder,
+html[data-theme="dark"] .textarea-box::placeholder {
+  color: var(--nord-muted);
+  opacity: 1;
+}
+
+html[data-theme="dark"] .adaptive-action {
+  color: var(--nord-accent);
+}

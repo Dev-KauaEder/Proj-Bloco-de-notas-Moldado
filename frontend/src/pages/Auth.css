@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 
 .mep-auth {
   --auth-blue: #4b6584;
@@ -22,7 +22,7 @@
 .mep-auth h1,
 .mep-auth h2 {
   font-family: inherit;
-  letter-spacing: -.025em;
+  letter-spacing: -0.025em;
 }
 
 .mep-auth button,
@@ -47,7 +47,12 @@
   position: absolute;
   bottom: -140px;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #748ba378, #748ba238 55%, #748ba310);
+  background: radial-gradient(
+    circle at 32% 28%,
+    #748ba378,
+    #748ba238 55%,
+    #748ba310
+  );
   border: 1px solid #748ba34d;
   opacity: 0;
   animation: mep-rise var(--dur) ease-in-out var(--delay) infinite;
@@ -56,7 +61,7 @@
 
 @keyframes mep-rise {
   0% {
-    transform: translate3d(0, 0, 0) scale(.92);
+    transform: translate3d(0, 0, 0) scale(0.92);
     opacity: 0;
   }
 
@@ -69,11 +74,11 @@
   }
 
   86% {
-    opacity: calc(var(--opacity) * .9);
+    opacity: calc(var(--opacity) * 0.9);
   }
 
   100% {
-    transform: translate3d(calc(var(--drift) * -.6), -116vh, 0) scale(1.05);
+    transform: translate3d(calc(var(--drift) * -0.6), -116vh, 0) scale(1.05);
     opacity: 0;
   }
 }
@@ -143,7 +148,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+  padding: calc(24px + env(safe-area-inset-top)) 24px
+    calc(24px + env(safe-area-inset-bottom));
 }
 
 .mep-auth .auth-mobile {
@@ -155,20 +161,26 @@
 .mep-auth .auth-box {
   width: 100%;
   max-width: 400px;
-  background: rgba(255, 255, 255, .94);
-  border: 1px solid rgba(255, 255, 255, .72);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: 16px;
   padding: 40px 36px;
   box-shadow:
     0 24px 50px -12px #1e293b24,
     0 6px 20px -4px #1e293b0f,
-    inset 0 1px 0 rgba(255, 255, 255, .8),
-    inset 1px 0 0 rgba(255, 255, 255, .35);
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 1px 0 0 rgba(255, 255, 255, 0.35);
 }
 
-@supports ((backdrop-filter: blur(7px)) or (-webkit-backdrop-filter: blur(7px))) {
+@supports (
+  (backdrop-filter: blur(7px)) or (-webkit-backdrop-filter: blur(7px))
+) {
   .mep-auth .auth-box {
-    background: linear-gradient(135deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .12));
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.22),
+      rgba(255, 255, 255, 0.12)
+    );
     -webkit-backdrop-filter: blur(7px) saturate(125%);
     backdrop-filter: blur(7px) saturate(125%);
   }
@@ -272,7 +284,7 @@
 }
 
 .mep-auth button:disabled {
-  opacity: .65;
+  opacity: 0.65;
   cursor: not-allowed;
 }
 
@@ -329,7 +341,7 @@
 }
 
 .mep-auth .auth-code {
-  letter-spacing: .35em;
+  letter-spacing: 0.35em;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -452,7 +464,8 @@
   }
 
   .mep-auth .auth-right {
-    padding: calc(26px + env(safe-area-inset-top)) 26px calc(26px + env(safe-area-inset-bottom));
+    padding: calc(26px + env(safe-area-inset-top)) 26px
+      calc(26px + env(safe-area-inset-bottom));
   }
 
   .mep-auth .auth-box {
@@ -598,7 +611,8 @@
   }
 
   .mep-auth .auth-right {
-    padding: calc(29px + env(safe-area-inset-top)) 29px calc(29px + env(safe-area-inset-bottom));
+    padding: calc(29px + env(safe-area-inset-top)) 29px
+      calc(29px + env(safe-area-inset-bottom));
   }
 
   .mep-auth .auth-box {
@@ -608,8 +622,8 @@
     box-shadow:
       0 29px 60px -14px #1e293b24,
       0 7px 24px -5px #1e293b0f,
-      inset 0 1px 0 rgba(255, 255, 255, .8),
-      inset 1px 0 0 rgba(255, 255, 255, .35);
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      inset 1px 0 0 rgba(255, 255, 255, 0.35);
   }
 
   .mep-auth .auth-box h2 {
@@ -717,4 +731,71 @@
   .mep-auth .auth-spin {
     animation: none;
   }
+}
+/* Nord na autenticação: mantém layout e Soft Glassmorphism do tema claro. */
+.mep-auth[data-theme="dark"] {
+  --auth-blue: var(--nord-accent);
+  color-scheme: dark;
+  color: var(--nord-text);
+  background: linear-gradient(165deg, #303640, var(--nord-background));
+}
+.mep-auth[data-theme="dark"] .auth-brand,
+.mep-auth[data-theme="dark"] .auth-hero h1,
+.mep-auth[data-theme="dark"] .auth-box h2,
+.mep-auth[data-theme="dark"] .auth-field label {
+  color: var(--nord-text);
+}
+.mep-auth[data-theme="dark"] .auth-hero p,
+.mep-auth[data-theme="dark"] .auth-description,
+.mep-auth[data-theme="dark"] .auth-hint,
+.mep-auth[data-theme="dark"] .auth-steps li {
+  color: var(--nord-muted);
+}
+.mep-auth[data-theme="dark"] .auth-brand-icon {
+  background: var(--nord-selected);
+  border-color: var(--nord-border);
+}
+.mep-auth[data-theme="dark"] .auth-box {
+  background: var(--nord-surface);
+  border-color: var(--nord-border);
+}
+@media (min-width: 901px) {
+  .mep-auth[data-theme="dark"] .auth-box {
+    background: linear-gradient(
+      135deg,
+      var(--nord-selected),
+      var(--nord-surface)
+    );
+  }
+}
+.mep-auth[data-theme="dark"] .auth-field input {
+  background: var(--nord-selected);
+  border-color: var(--nord-border);
+  color: var(--nord-text);
+}
+.mep-auth[data-theme="dark"] .auth-field input::placeholder {
+  color: var(--nord-muted);
+}
+.mep-auth[data-theme="dark"] .auth-submit {
+  color: var(--nord-background);
+}
+.mep-auth[data-theme="dark"] .auth-submit:hover {
+  background: var(--nord-selected);
+  color: var(--nord-text);
+}
+.mep-auth[data-theme="dark"] .auth-error {
+  background: var(--nord-danger-surface);
+  color: var(--nord-danger);
+}
+.mep-auth[data-theme="dark"] .auth-message {
+  background: var(--nord-success-surface);
+  color: var(--nord-success);
+}
+.mep-auth[data-theme="dark"] .auth-steps li span {
+  background: var(--nord-selected);
+  color: var(--nord-text);
+}
+.mep-auth[data-theme="dark"] .auth-steps li.active span {
+  background: var(--nord-accent);
+  color: var(--nord-background);
 }
